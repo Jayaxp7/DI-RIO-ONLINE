@@ -166,7 +166,7 @@ nav.tb{padding-bottom:env(safe-area-inset-bottom)}
   .wkg .gh b{font-size:15px}.wkg .gh small{color:var(--mu);font-size:12px}
   .wkg .gh.today{border-color:var(--g);background:#eef7f0}.wkg .gh.today b{color:var(--g)}
   .wkg .gt{grid-column:1;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding-right:4px;border-right:2px solid var(--bd)}
-  .wkg .gt b{font-size:14px}.wkg .gt small{font-size:11px;color:var(--mu)}
+  .wkg .gt b{font-size:14px}.wkg .gt small{font-size:11px;color:var(--mu)}.wkg .gt .gn{font-size:10px;font-weight:700;color:var(--g);white-space:nowrap}
   .wkg .gc{display:flex}.wkg .gc .card{flex:1;margin:0;display:flex;flex-direction:column}
   .wkg .gc .card .as{margin-top:auto;padding-top:6px}
   .wkg .gv{flex:1;border:1px dashed var(--bd);border-radius:var(--r2);min-height:96px;background:repeating-linear-gradient(135deg,transparent 0 8px,#f6f7f6 8px 9px)}
@@ -611,7 +611,7 @@ function vSemana(){
   const usados=S.slots.filter(s=>dias.some(([,inf])=>inf.aulas.some(a=>a.slot.id===s.id)));
   let g=`<div class="wkg" style="grid-template-columns:64px repeat(${dias.length},minmax(0,1fr))"><div></div>`;
   dias.forEach(([d,inf],c)=>{g+=`<div class="gh ${d===TODAY?'today':''}" style="grid-column:${c+2}"><b>${DIAS[pd(d).getDay()]}</b><small>${fmt(d)}${d===TODAY?' · hoje':''}</small>${badge(inf)}</div>`});
-  usados.forEach((s,r)=>{const row=r+2;g+=`<div class="gt" style="grid-row:${row}"><b>${s.ini}</b><small>${s.fim}</small></div>`;
+  usados.forEach((s,r)=>{const row=r+2;g+=`<div class="gt" style="grid-row:${row}"><small class="gn">${S.slots.indexOf(s)+1}º horário</small><b>${s.ini}</b><small>${s.fim}</small></div>`;
     dias.forEach(([d,inf],c)=>{const sem=inf.tipo==='feriado'||inf.tipo==='recesso'||inf.tipo==='fora';if(sem){if(r===0)g+=`<div class="goff" style="grid-column:${c+2};grid-row:2 / span ${usados.length}">${inf.tipo==='fora'?'Fora do ano letivo':'Sem aula<br><b>'+esc(inf.nome)+'</b>'}</div>`;return}
       if(!inf.aulas.length){if(r===0)g+=`<div class="goff" style="grid-column:${c+2};grid-row:2 / span ${usados.length}"><b>PLANEJAMENTO PEDAGÓGICO</b></div>`;return}
       const a=inf.aulas.find(x=>x.slot.id===s.id);g+=`<div class="gc" style="grid-column:${c+2};grid-row:${row}">${a?card(a,1):'<div class="gv"></div>'}</div>`})});
