@@ -372,6 +372,9 @@ html[data-t=dark] .bl-semana{--bc:#4fb8c4}html[data-t=dark] .bl-mes{--bc:#6ea2f0
 
 .hn{font-size:11px;font-weight:800;color:var(--g3,var(--g));background:var(--g2);border-radius:6px;padding:1px 6px;white-space:nowrap}
 .hr .hn{margin-right:2px}
+
+/* Arte do Calendário (uma por mês) */
+.bl-mes .ta.tem img{object-fit:cover;max-height:none;border-radius:14px}
 </style>
 </head>
 <body>
@@ -728,7 +731,7 @@ function abrirBloco(v){try{history.pushState({bloco:v},'')}catch(e){}view=v;list
 function proxAula(){const inf=diaInfo(TODAY);const h=new Date().toTimeString().slice(0,5);const a=(inf.aulas||[]).filter(a=>!a.info.cancel).find(a=>a.slot.fim>h);if(a)return'Próxima: '+a.turma+' às '+a.slot.ini;return inf.aulas&&inf.aulas.length?'Aulas de hoje concluídas':'Hoje sem aula'}
 function vInicio(){const av=(S.avisos||[]).filter(a=>a.data>=TODAY).length;const nome=(S.prof.nome||'').split(' ')[0];
   const B=[['semana','Horário','Sua semana de aulas',proxAula()],['mes','Calendário','Mês inteiro',MESES[new Date().getMonth()]],['lista','Próximas aulas','Planos e assuntos',''],['resumo','Resumo','Seu ano letivo',porSemana()+' aulas por semana'],['avisos','Avisos','Recados da coordenação',av?av+(av>1?' avisos novos':' aviso novo'):'Nenhum aviso novo'],['config','Configurações','Turmas, horários e backup','']];
-  return`<h2 class="oi">Olá${nome?', '+esc(nome):''}!</h2><p class="hint">${fmtLong(TODAY)}</p><div class="blk">${B.map(([v,t,d,x])=>`<button class="bl bl-${v}" onclick="abrirBloco('${v}')"><span class="ta"><img src="/arte/${v}.png" alt="" onload="this.parentNode.classList.add('tem')" onerror="this.remove()"><i class="i i-${v==='avisos'?'pin':v}"></i></span><span class="bt"><b>${t}</b><small>${d}</small>${x?`<em>${esc(x)}</em>`:''}</span></button>`).join('')}</div>`}
+  return`<h2 class="oi">Olá${nome?', '+esc(nome):''}!</h2><p class="hint">${fmtLong(TODAY)}</p><div class="blk">${B.map(([v,t,d,x])=>`<button class="bl bl-${v}" onclick="abrirBloco('${v}')"><span class="ta"><img src="/arte/${v==='mes'?'mes-'+String(new Date().getMonth()+1).padStart(2,'0'):v}.png" alt="" onload="this.parentNode.classList.add('tem')" onerror="if('${v}'==='mes'&&!this.dataset.f){this.dataset.f=1;this.src='/arte/mes.png'}else this.remove()"><i class="i i-${v==='avisos'?'pin':v}"></i></span><span class="bt"><b>${t}</b><small>${d}</small>${x?`<em>${esc(x)}</em>`:''}</span></button>`).join('')}</div>`}
 function badge(inf){if(inf.tipo==='feriado')return'<span class="badge fer">Feriado</span>';if(inf.tipo==='recesso')return'<span class="badge fer">Recesso</span>';if(inf.tipo==='extra')return'<span class="badge ext">Dia letivo extra</span>';return''}
 function hn(sl){return(S.slots.findIndex(x=>x.id===sl.id)+1)+'º horário'}
 function card(a,semHora){const i=a.info,n=IDX[a.key];return`<div class="card ${i.feita?'done':''} ${i.cancel?'cancel':''}" style="--c:${cor(a.turma)}" onclick="abrir('${a.key}')"><div class="ct">${semHora?'':`<span class="hr"><span class="hn">${hn(a.slot)}</span> ${a.slot.ini}</span>`}<span class="chip" style="--c:${cor(a.turma)}">${esc(a.turma)}</span>${i.feita?'<span class="ok"><i class="i i-check"></i></span>':''}${i.cancel?`<span class="num"><i class="i i-proib"></i> ${esc(i.cancel)}</span>`:n?`<span class="num">aula ${n}/${TOT[a.turma]}</span>`:''}</div><div class="cm"><span class="comp">${esc(a.comp)}</span>${i.aval?`<span class="tag" style="background:var(--rosa);color:var(--red);font-weight:700"><i class="i i-pin"></i> ${esc(i.aval)}</span>`:''}${i.plano?'<span class="tag"><i class="i i-nota"></i> plano</span>':''}</div><div class="as ${i.assunto?'':'vazio'}">${i.assunto?esc(i.assunto):'+ adicionar assunto do dia'}</div></div>`}
