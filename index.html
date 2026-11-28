@@ -248,6 +248,73 @@ html[data-t=dark] .modal.open{background:rgba(0,0,0,.6)}
 html[data-t=dark] input,html[data-t=dark] select,html[data-t=dark] textarea{background:#121a14}
 html[data-t=dark] .pv{background:#fff;color:#000}
 .leg span.lfer{--lc:#fdecea}html[data-t=dark] .leg span.lfer{--lc:#5a2a26}
+
+/* ===== Visual 2 (refinamento) ===== */
+:root{--r1:10px;--r2:16px;--bg:#f2f5f3;--bd:#e1e8e3;--sf2:#f8faf9;--g3:#146b2d;--sh:0 1px 2px rgba(20,60,35,.05),0 4px 14px rgba(20,60,35,.06);--sh2:0 2px 4px rgba(20,60,35,.06),0 12px 28px rgba(20,60,35,.10);--ease:cubic-bezier(.16,1,.3,1)}
+body{-webkit-font-smoothing:antialiased;letter-spacing:.005em}
+header{background:var(--g3);padding:14px 18px 13px;box-shadow:inset 0 -1px 0 rgba(255,255,255,.08)}
+header .brand{font-size:19px;letter-spacing:-.01em}
+header .sub{opacity:.78;font-size:12.5px}
+h2{font-size:22px;letter-spacing:-.02em;font-weight:700}
+.btn{border-radius:var(--r1);transition:transform .12s var(--ease),filter .15s,box-shadow .15s;box-shadow:0 1px 2px rgba(20,60,35,.12)}
+.btn:active,.tab:active,.nav button:active,nav.tb button:active{transform:scale(.97)}
+.btn.sec,.btn.red{box-shadow:none}
+input,select,textarea{border-radius:var(--r1);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--g);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 18%,transparent)}
+.box,.cfg{border-radius:var(--r2);box-shadow:var(--sh)}
+.chip{background:color-mix(in srgb,var(--c,#555) 15%,var(--sf));color:color-mix(in srgb,var(--c,#555) 62%,var(--tx));border:1px solid color-mix(in srgb,var(--c,#555) 28%,transparent);font-weight:700;padding:2px 10px;letter-spacing:.01em}
+.chip button{color:inherit}
+.nav{border-radius:var(--r2);box-shadow:var(--sh);padding:6px 8px}
+.nav b{font-size:15px;letter-spacing:-.01em}
+.nav button{border-radius:12px;transition:background .15s,transform .12s var(--ease)}
+.nav button:hover{background:color-mix(in srgb,var(--g) 18%,var(--sf))}
+.card{border:1px solid var(--bd);border-left:4px solid var(--c);border-radius:14px;padding:10px 12px;box-shadow:var(--sh);transition:transform .18s var(--ease),box-shadow .18s var(--ease),border-color .18s}
+.card .comp{font-size:14px;font-weight:700;letter-spacing:-.01em}
+.as{color:var(--tx)}
+.as.vazio{color:var(--mu);font-weight:500}
+.card:hover .as.vazio{color:var(--g)}
+.num{font-variant-numeric:tabular-nums}
+.tag{border-radius:6px;padding:2px 7px;background:var(--g2);color:var(--g3);font-weight:600}
+.off{border-radius:var(--r2)}
+.dh{font-size:15px;letter-spacing:-.01em}
+nav.tb{box-shadow:0 -4px 18px rgba(20,60,35,.06)}
+nav.tb button{transition:color .15s,background .15s}
+nav.tb button.on b{color:var(--g)}
+.mc{border-radius:12px;transition:border-color .15s,background .15s}
+.mc:hover{border-color:color-mix(in srgb,var(--g) 45%,var(--bd))}
+table{box-shadow:var(--sh);border-radius:var(--r2)}
+th{color:var(--g3);letter-spacing:.02em}
+.toast{border-radius:12px;box-shadow:var(--sh2)}
+.sheet{border-radius:20px 20px 0 0}
+@media(min-width:900px){
+  header{padding:16px 28px 15px}
+  nav.tb{padding:96px 12px 12px;gap:2px;background:var(--sf2)}
+  nav.tb button{position:relative;border-radius:12px;padding:11px 14px;font-weight:500;color:var(--mu)}
+  nav.tb button:hover{background:color-mix(in srgb,var(--g) 8%,transparent);color:var(--tx)}
+  nav.tb button.on{background:var(--sf);color:var(--g);font-weight:700;box-shadow:var(--sh)}
+  nav.tb button.on::before{content:"";position:absolute;left:-12px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--g)}
+  .wkg{gap:10px}
+  .wkg .gh{background:var(--sf);border-radius:14px;padding:10px 12px;box-shadow:var(--sh);border-top:3px solid transparent}
+  .wkg .gh b{font-size:15px;letter-spacing:-.01em}
+  .wkg .gh.today{border-color:var(--bd);border-top-color:var(--g);background:var(--sf)}
+  .wkg .gt{border-right:0;padding-right:10px;gap:1px}
+  .wkg .gt b{font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .wkg .gt .gn{font-size:10.5px;text-transform:none;background:var(--g2);color:var(--g3);border-radius:6px;padding:1px 6px;margin-bottom:3px}
+  .wkg .gc .card{min-height:104px}
+  .wkg .ct{flex-wrap:nowrap}.wkg .ct .chip{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.num{white-space:nowrap}
+  .card:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+  .wkg .gv{border:1px dashed var(--bd);border-radius:14px;background:radial-gradient(circle,color-mix(in srgb,var(--mu) 22%,transparent) 1px,transparent 1.5px) 0 0/14px 14px}
+  .wkg .goff{border-radius:14px;font-weight:600;letter-spacing:.02em}
+  .wkg .goff.plan{background:color-mix(in srgb,var(--g) 9%,var(--sf));color:var(--g3);border:1px solid color-mix(in srgb,var(--g) 22%,transparent)}
+  .wk .day{border-radius:var(--r2);box-shadow:var(--sh)}
+  .sheet{border-radius:20px 0 0 20px}
+}
+html[data-t=dark]{--bg:#0e1410;--bd:#26332b;--sf:#151d18;--sf2:#121a15;--g3:#7fdc9f;--sh:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);--sh2:0 2px 4px rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.4)}
+html[data-t=dark] header{background:#123f22}
+html[data-t=dark] .tag{background:#1d2e23;color:#a9e2bc}
+html[data-t=dark] .wkg .goff.plan{background:#16261c;color:#8fe0aa;border-color:#244a31}
+html[data-t=dark] .wkg .gv{background:radial-gradient(circle,rgba(255,255,255,.07) 1px,transparent 1.5px) 0 0/14px 14px}
+@media (prefers-reduced-motion:reduce){.card,.btn,.nav button{transition:none!important}.card:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -613,7 +680,7 @@ function vSemana(){
   dias.forEach(([d,inf],c)=>{g+=`<div class="gh ${d===TODAY?'today':''}" style="grid-column:${c+2}"><b>${DIAS[pd(d).getDay()]}</b><small>${fmt(d)}${d===TODAY?' · hoje':''}</small>${badge(inf)}</div>`});
   usados.forEach((s,r)=>{const row=r+2;g+=`<div class="gt" style="grid-row:${row}"><small class="gn">${S.slots.indexOf(s)+1}º horário</small><b>${s.ini}</b><small>${s.fim}</small></div>`;
     dias.forEach(([d,inf],c)=>{const sem=inf.tipo==='feriado'||inf.tipo==='recesso'||inf.tipo==='fora';if(sem){if(r===0)g+=`<div class="goff" style="grid-column:${c+2};grid-row:2 / span ${usados.length}">${inf.tipo==='fora'?'Fora do ano letivo':'Sem aula<br><b>'+esc(inf.nome)+'</b>'}</div>`;return}
-      if(!inf.aulas.length){if(r===0)g+=`<div class="goff" style="grid-column:${c+2};grid-row:2 / span ${usados.length}"><b>PLANEJAMENTO PEDAGÓGICO</b></div>`;return}
+      if(!inf.aulas.length){if(r===0)g+=`<div class="goff plan" style="grid-column:${c+2};grid-row:2 / span ${usados.length}"><b>PLANEJAMENTO PEDAGÓGICO</b></div>`;return}
       const a=inf.aulas.find(x=>x.slot.id===s.id);g+=`<div class="gc" style="grid-column:${c+2};grid-row:${row}">${a?card(a,1):'<div class="gv"></div>'}</div>`})});
   if(!usados.length)g+=`<div class="off" style="grid-column:1 / -1">Nenhuma aula nesta semana.</div>`;
   return h+g+'</div>'}
