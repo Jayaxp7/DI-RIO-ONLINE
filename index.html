@@ -222,6 +222,7 @@ nav.tb button.on .i-mes{--m:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cD
 nav.tb button.on .i-lista{--m:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjMDAwIj48cGF0aCBkPSJNMjA4LDMySDQ4QTE2LDE2LDAsMCwwLDMyLDQ4VjIwOGExNiwxNiwwLDAsMCwxNiwxNkgyMDhhMTYsMTYsMCwwLDAsMTYtMTZWNDhBMTYsMTYsMCwwLDAsMjA4LDMyWk0xMTcuNjYsMTQ5LjY2bC0zMiwzMmE4LDgsMCwwLDEtMTEuMzIsMGwtMTYtMTZhOCw4LDAsMCwxLDExLjMyLTExLjMyTDgwLDE2NC42OWwyNi4zNC0yNi4zNWE4LDgsMCwwLDEsMTEuMzIsMTEuMzJabTAtNjQtMzIsMzJhOCw4LDAsMCwxLTExLjMyLDBsLTE2LTE2QTgsOCwwLDAsMSw2OS42Niw5MC4zNEw4MCwxMDAuNjlsMjYuMzQtMjYuMzVhOCw4LDAsMCwxLDExLjMyLDExLjMyWk0xOTIsMTY4SDE0NGE4LDgsMCwwLDEsMC0xNmg0OGE4LDgsMCwwLDEsMCwxNlptMC02NEgxNDRhOCw4LDAsMCwxLDAtMTZoNDhhOCw4LDAsMCwxLDAsMTZaIi8+PC9zdmc+)}
 nav.tb button.on .i-resumo{--m:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjMDAwIj48cGF0aCBkPSJNMjMyLDIwOGE4LDgsMCwwLDEtOCw4SDMyYTgsOCwwLDAsMSwwLTE2aDhWMTM2YTgsOCwwLDAsMSw4LThINzJhOCw4LDAsMCwxLDgsOHY2NEg5NlY4OGE4LDgsMCwwLDEsOC04aDMyYTgsOCwwLDAsMSw4LDhWMjAwaDE2VjQwYTgsOCwwLDAsMSw4LThoNDBhOCw4LDAsMCwxLDgsOFYyMDBoOEE4LDgsMCwwLDEsMjMyLDIwOFoiLz48L3N2Zz4=)}
 nav.tb button.on .i-config{--m:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjMDAwIj48cGF0aCBkPSJNMjM3Ljk0LDEwNy4yMWE4LDgsMCwwLDAtMy44OS01LjRsLTI5LjgzLTE3LS4xMi0zMy42MmE4LDgsMCwwLDAtMi44My02LjA4LDExMS45MSwxMTEuOTEsMCwwLDAtMzYuNzItMjAuNjcsOCw4LDAsMCwwLTYuNDYuNTlMMTI4LDQxLjg1LDk3Ljg4LDI1YTgsOCwwLDAsMC02LjQ3LS42QTExMS45MiwxMTEuOTIsMCwwLDAsNTQuNzMsNDUuMTVhOCw4LDAsMCwwLTIuODMsNi4wN2wtLjE1LDMzLjY1LTI5LjgzLDE3YTgsOCwwLDAsMC0zLjg5LDUuNCwxMDYuNDcsMTA2LjQ3LDAsMCwwLDAsNDEuNTYsOCw4LDAsMCwwLDMuODksNS40bDI5LjgzLDE3LC4xMiwzMy42M2E4LDgsMCwwLDAsMi44Myw2LjA4LDExMS45MSwxMTEuOTEsMCwwLDAsMzYuNzIsMjAuNjcsOCw4LDAsMCwwLDYuNDYtLjU5TDEyOCwyMTQuMTUsMTU4LjEyLDIzMWE3LjkxLDcuOTEsMCwwLDAsMy45LDEsOC4wOSw4LjA5LDAsMCwwLDIuNTctLjQyLDExMi4xLDExMi4xLDAsMCwwLDM2LjY4LTIwLjczLDgsOCwwLDAsMCwyLjgzLTYuMDdsLjE1LTMzLjY1LDI5LjgzLTE3YTgsOCwwLDAsMCwzLjg5LTUuNEExMDYuNDcsMTA2LjQ3LDAsMCwwLDIzNy45NCwxMDcuMjFaTTEyOCwxNjhhNDAsNDAsMCwxLDEsNDAtNDBBNDAsNDAsMCwwLDEsMTI4LDE2OFoiLz48L3N2Zz4=)}
+.avcd{font-size:14px;color:var(--g)}.avcd.perto{color:var(--red)}
 nav.tb button .i{width:24px;height:24px;vertical-align:0}
 .xg .i{width:20px;height:20px;vertical-align:-3px}
 
@@ -478,6 +479,19 @@ function aplicarImport(){if(!impH)return;const{slots,grade,turmas,discs}=impH;
   impH=null;salvar(true);fechar();
   if(modo==='wizard'){step=4;gmode='resumo';gradeDay=1;render();window.scrollTo(0,0);toast('Horário importado. Confira a semana.')}
   else{indexar();render();toast('Horário importado')}}
+
+/* ---------- avisos ---------- */
+const TIPOS=['Reunião de pais','Evento escolar','Conselho de classe','Outro'];
+const CORAV={'Reunião de pais':'#2e86de','Evento escolar':'#16a085','Conselho de classe':'#8e44ad','Outro':'#7f8c8d'};
+function faltam(d){const n=Math.round((pd(d)-pd(TODAY))/864e5);return n<0?'Já passou':n===0?'É hoje':n===1?'Falta 1 dia':'Faltam '+n+' dias'}
+function cardAviso(a,apagar){const n=Math.round((pd(a.data)-pd(TODAY))/864e5);
+  return`<div class="cfg" style="${n<0?'opacity:.55':''}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="chip" style="--c:${CORAV[a.tipo]||'#7f8c8d'}">${esc(a.tipo)}</span><b class="avcd ${n>=0&&n<=3?'perto':''}">${faltam(a.data)}</b></div>
+<div style="white-space:pre-wrap">${esc(a.msg)}</div><small class="hint">Evento: <b>${fmtA(a.data)}</b> · publicado em ${fmtA(a.pub)}</small>${apagar?`<button class="link" style="color:var(--red);align-self:flex-start" onclick="apagarAviso('${a.id}')">Apagar aviso</button>`:''}</div>`}
+function listaAvisos(L,apagar){L=[...(L||[])];const fut=L.filter(a=>a.data>=TODAY).sort((a,b)=>a.data<b.data?-1:1),pas=L.filter(a=>a.data<TODAY).sort((a,b)=>a.data<b.data?1:-1);
+  if(!L.length)return'<p class="hint" style="margin-top:12px">Nenhum aviso por enquanto.</p>';
+  return fut.map(a=>cardAviso(a,apagar)).join('')+(pas.length?'<h3 style="margin:18px 0 0">Já passaram</h3>'+pas.slice(0,10).map(a=>cardAviso(a,apagar)).join(''):'')}
+let avRef=0;
+function vAvisos(){if(!avRef){avRef=1;atualizarEscola(false)}return`<h2 style="margin:4px 0 0">Avisos da coordenação</h2><p class="hint">${esc(S.escola&&S.escola.nome||'')}</p>${listaAvisos(S.avisos)}`}
 /* ---------- escola (código da gestão) ---------- */
 const ESCOLA=!window.claude;
 const FBC={apiKey:"AIzaSyDBTSaowkupUIhuIh4QCVT3Y5ijutzSzWY",authDomain:"organizador-de-aulas-a23f1.firebaseapp.com",projectId:"organizador-de-aulas-a23f1",storageBucket:"organizador-de-aulas-a23f1.firebasestorage.app",messagingSenderId:"947687188824",appId:"1:947687188824:web:8908106fdfce85500e5d2d"};
@@ -512,7 +526,7 @@ ${S.setupDone||porSemana()?'<p class="hint">Isso substitui sua semana de aulas p
 <button class="btn" style="width:100%;margin-top:8px" onclick="aplicarEscola()">Usar o horário da escola</button>
 <button class="link" style="width:100%" onclick="entrarEscola2()">Não sou eu</button>`)}
 function entrarEscola2(){const {cod}=escPend;telaCodigo();setTimeout(()=>{document.getElementById('codesc').value=cod;entrarEscola()},50)}
-function aplicarDados(E,pid){const M=montarDaEscola(E,pid);const p=(E.profs||[]).find(x=>x.id===pid);
+function aplicarDados(E,pid){S.avisos=E.avisos||[];const M=montarDaEscola(E,pid);const p=(E.profs||[]).find(x=>x.id===pid);
   S.slots=M.slots;S.grade=M.grade;M.turmas.forEach(t=>{if(!S.turmas.includes(t))S.turmas.push(t)});M.discs.forEach(d=>{if(!S.prof.discs.includes(d))S.prof.discs.push(d)});S.prof.disc=S.prof.discs[0]||'';
   if(!S.prof.nome&&p)S.prof.nome=p.nome;S.prof.escola=E.nome||S.prof.escola;
   if(E.ano&&E.ano.ini&&E.ano.fim)S.ano={ini:E.ano.ini,fim:E.ano.fim};
@@ -523,6 +537,7 @@ function aplicarEscola(){if(!escPend||!escPend.pid)return;aplicarDados(escPend.E
   if(modo==='wizard'){step=STEPS.length-1;render();window.scrollTo(0,0)}else{indexar();render()}toast('Horário da escola carregado')}
 async function atualizarEscola(manual){if(!ESCOLA||!S.escola||!S.setupDone)return;try{const E=await buscarEscola(S.escola.cod);
   if(!E){if(manual)toast('A escola não foi encontrada');return}
+  S.avisos=E.avisos||[];saveLocal();if(modo==='app'&&view==='avisos')render();
   if(!(E.profs||[]).some(p=>p.id===S.escola.prof)){if(manual)toast('Seu nome não está mais no horário da escola');return}
   if((E.ver||0)!==S.escola.ver){aplicarDados(E,S.escola.prof);salvar(true);indexar();render();toast('Horário atualizado pela escola')}else if(manual)toast('Seu horário já está em dia')
   enviarStatus()}catch(e){if(manual)toast('Sem conexão com o servidor')}}
@@ -572,10 +587,10 @@ function exemplo(){
 function renderApp(){
   indexar();
   document.getElementById('sub').textContent=[S.prof.nome,S.prof.discs.join(', '),S.prof.escola].filter(Boolean).join(' · ');
-  const filt=(view==='resumo'||view==='config')?'':`<div class="filt"><select onchange="filtroTurma=this.value;saveUI();render()"><option value="">Todas as turmas</option>${S.turmas.map(t=>`<option ${t===filtroTurma?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
-  app.innerHTML=((view==='resumo'||view==='config')?'':pendencias())+filt+({semana:vSemana,mes:vMes,lista:vLista,resumo:vResumo,config:vConfig}[view]||vSemana)();
+  const filt=['resumo','config','avisos'].includes(view)?'':`<div class="filt"><select onchange="filtroTurma=this.value;saveUI();render()"><option value="">Todas as turmas</option>${S.turmas.map(t=>`<option ${t===filtroTurma?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
+  app.innerHTML=(['resumo','config','avisos'].includes(view)?'':pendencias())+filt+({semana:vSemana,mes:vMes,lista:vLista,resumo:vResumo,avisos:vAvisos,config:vConfig}[view]||vSemana)();
   const tb=document.getElementById('tb');tb.style.display='flex';document.body.classList.add('temnav');
-  tb.innerHTML=[['semana','Semana'],['mes','Mês'],['lista','Próximas'],['resumo','Resumo'],['config','Ajustes']].map(([v,l])=>`<button class="${v===view?'on':''}" onclick="view='${v}';listaModo='';lim=40;saveUI();render();window.scrollTo(0,0)"><b><i class="i i-${v}"></i></b>${l}</button>`).join('');
+  tb.innerHTML=[['semana','Semana'],['mes','Mês'],['lista','Próximas'],['resumo','Resumo'],...(ESCOLA&&S.escola?[['avisos','Avisos','pin']]:[]),['config','Ajustes']].map(([v,l,ic])=>`<button class="${v===view?'on':''}" onclick="view='${v}';listaModo='';lim=40;saveUI();render();window.scrollTo(0,0)"><b><i class="i i-${ic||v}"></i></b>${l}${v==='avisos'&&(S.avisos||[]).some(a=>a.data>=TODAY)?` (${(S.avisos||[]).filter(a=>a.data>=TODAY).length})`:''}</button>`).join('');
 }
 function badge(inf){if(inf.tipo==='feriado')return'<span class="badge fer">Feriado</span>';if(inf.tipo==='recesso')return'<span class="badge fer">Recesso</span>';if(inf.tipo==='extra')return'<span class="badge ext">Dia letivo extra</span>';return''}
 function card(a,semHora){const i=a.info,n=IDX[a.key];return`<div class="card ${i.feita?'done':''} ${i.cancel?'cancel':''}" style="--c:${cor(a.turma)}" onclick="abrir('${a.key}')"><div class="ct">${semHora?'':`<span class="hr">${a.slot.ini}</span>`}<span class="chip" style="--c:${cor(a.turma)}">${esc(a.turma)}</span>${i.feita?'<span class="ok"><i class="i i-check"></i></span>':''}${i.cancel?`<span class="num"><i class="i i-proib"></i> ${esc(i.cancel)}</span>`:n?`<span class="num">aula ${n}/${TOT[a.turma]}</span>`:''}</div><div class="cm"><span class="comp">${esc(a.comp)}</span>${i.aval?`<span class="tag" style="background:var(--rosa);color:var(--red);font-weight:700"><i class="i i-pin"></i> ${esc(i.aval)}</span>`:''}${i.plano?'<span class="tag"><i class="i i-nota"></i> plano</span>':''}</div><div class="as ${i.assunto?'':'vazio'}">${i.assunto?esc(i.assunto):'+ adicionar assunto do dia'}</div></div>`}
