@@ -338,6 +338,37 @@ body.blocos main{margin-left:auto!important;margin-right:auto;max-width:1180px}
 html[data-t=dark] .bl-semana{--bc:#4fc27a}html[data-t=dark] .bl-mes{--bc:#6ea2f0}html[data-t=dark] .bl-lista{--bc:#f0a356}html[data-t=dark] .bl-resumo{--bc:#a888ea}html[data-t=dark] .bl-avisos{--bc:#f07a8f}html[data-t=dark] .bl-config{--bc:#9aa8b5}
 @media(min-width:900px){.blk{grid-template-columns:repeat(3,1fr);gap:18px}.bl{min-height:250px;padding:16px}.ta{height:150px}.ta .i{width:60px;height:60px}.ta img{max-height:200px}.bt b{font-size:19px}main:has(.blk){max-width:1000px}}
 @media (prefers-reduced-motion:reduce){.bl{transition:none}.bl:hover{transform:none}}
+
+/* ===== Grade da semana no celular ===== */
+@media(max-width:899px){
+  .wk{display:none!important}
+  .wkg{display:grid;gap:4px;margin-top:10px;align-items:stretch;grid-template-columns:34px repeat(var(--nd,5),minmax(0,1fr))!important}
+  .wkg .gh{grid-row:1;display:flex;flex-direction:column;align-items:center;padding:5px 2px;background:var(--sf);border:1px solid var(--bd);border-top:3px solid transparent;border-radius:10px;text-align:center;min-width:0}
+  .wkg .gh b{font-size:11.5px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .wkg .gh small{font-size:10px;color:var(--mu)}
+  .wkg .gh .badge{font-size:8.5px;padding:1px 4px;margin-top:2px}
+  .wkg .gh.today{border-top-color:var(--g)}.wkg .gh.today b{color:var(--g)}
+  .wkg .gt{grid-column:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0}
+  .wkg .gt .gn{font-size:9.5px;font-weight:800;color:var(--g3);background:var(--g2);border-radius:5px;padding:0 4px}
+  .wkg .gt .gn span,.wkg .gt small:not(.gn){display:none}
+  .wkg .gt b{font-size:10px;font-weight:600;color:var(--mu);font-variant-numeric:tabular-nums}
+  .wkg .gc{display:flex;min-width:0}
+  .wkg .gc .card{flex:1;margin:0;padding:5px 4px 5px 6px;border-left-width:3px;border-radius:10px;min-height:62px;display:flex;flex-direction:column;gap:3px;min-width:0;box-shadow:none}
+  .wkg .gc .card .ct{flex-wrap:nowrap;gap:0}
+  .wkg .gc .card .chip{font-size:10px;padding:1px 5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;min-width:0}
+  .wkg .gc .card .num,.wkg .gc .card .as,.wkg .gc .card .tag,.wkg .gc .card .hr,.wkg .tf{display:none}
+  .wkg .gc .card .cm{margin:0;gap:3px}
+  .wkg .gc .card .comp{font-size:10.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  .wkg .gc .card .ok{font-size:11px;margin-left:auto}
+  .wkg .gc .card.feita,.wkg .gc .card.done{opacity:.6}
+  .wkg .gc .card:has(.i-nota)::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--g);align-self:flex-end;margin-top:auto}
+  .wkg .gv{flex:1;border:1px dashed var(--bd);border-radius:10px;min-height:62px}
+  .wkg .goff{display:flex;align-items:center;justify-content:center;text-align:center;border-radius:10px;font-size:9.5px;font-weight:700;padding:6px 2px;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.06em;background:#fdecea;color:#c0392b}
+  .wkg .goff.plan{background:color-mix(in srgb,var(--g) 9%,var(--sf));color:var(--g3);border:1px solid color-mix(in srgb,var(--g) 22%,transparent)}
+  html[data-t=dark] .wkg .goff{background:#3a1f1d;color:#ff9a8f}
+  html[data-t=dark] .wkg .goff.plan{background:#16261c;color:#8fe0aa;border-color:#244a31}
+  .wkg .off{grid-column:1 / -1}
+}
 </style>
 </head>
 <body>
@@ -708,12 +739,12 @@ function vSemana(){
   const dias=[];for(let i=0;i<6;i++){const d=iso(addD(weekStart,i));const inf=diaInfo(d);if(i===5&&inf.tipo!=='extra')continue;dias.push([d,inf])}
   h+='<div class="wk">'+dias.map(([d,inf])=>diaBloco(d,inf)).join('')+'</div>';
   const usados=S.slots.filter(s=>dias.some(([,inf])=>inf.aulas.some(a=>a.slot.id===s.id)));
-  let g=`<div class="wkg" style="grid-template-columns:64px repeat(${dias.length},minmax(0,1fr))"><div></div>`;
+  let g=`<div class="wkg" style="--nd:${dias.length};grid-template-columns:64px repeat(${dias.length},minmax(0,1fr))"><div></div>`;
   dias.forEach(([d,inf],c)=>{g+=`<div class="gh ${d===TODAY?'today':''}" style="grid-column:${c+2}"><b>${DIAS[pd(d).getDay()]}</b><small>${fmt(d)}${d===TODAY?' · hoje':''}</small>${badge(inf)}</div>`});
-  usados.forEach((s,r)=>{const row=r+2;g+=`<div class="gt" style="grid-row:${row}"><small class="gn">${S.slots.indexOf(s)+1}º horário</small><b>${s.ini}</b><small>${s.fim}</small></div>`;
+  usados.forEach((s,r)=>{const row=r+2;g+=`<div class="gt" style="grid-row:${row}"><small class="gn">${S.slots.indexOf(s)+1}º<span> horário</span></small><b>${s.ini}</b><small>${s.fim}</small></div>`;
     dias.forEach(([d,inf],c)=>{const sem=inf.tipo==='feriado'||inf.tipo==='recesso'||inf.tipo==='fora';if(sem){if(r===0)g+=`<div class="goff" style="grid-column:${c+2};grid-row:2 / span ${usados.length}">${inf.tipo==='fora'?'Fora do ano letivo':'Sem aula<br><b>'+esc(inf.nome)+'</b>'}</div>`;return}
       if(!inf.aulas.length){if(r===0)g+=`<div class="goff plan" style="grid-column:${c+2};grid-row:2 / span ${usados.length}"><b>PLANEJAMENTO PEDAGÓGICO</b></div>`;return}
-      const a=inf.aulas.find(x=>x.slot.id===s.id);g+=`<div class="gc" style="grid-column:${c+2};grid-row:${row}">${a?card(a,1):'<div class="gv"></div>'}</div>`})});
+      const a=inf.aulas.find(x=>x.slot.id===s.id);g+=`<div class="gc" style="grid-column:${c+2};grid-row:${row}">${a?card(a,1).replace('>Todas as turmas<','>Todas<span class="tf"> as turmas</span><'):'<div class="gv"></div>'}</div>`})});
   if(!usados.length)g+=`<div class="off" style="grid-column:1 / -1">Nenhuma aula nesta semana.</div>`;
   return h+g+'</div>'}
 function mvW(n){weekStart=addD(weekStart,n);saveUI();render()}
