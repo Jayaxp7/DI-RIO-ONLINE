@@ -253,6 +253,7 @@ main.gm{max-width:1280px!important;margin:0 auto!important;padding:16px 14px 60p
 .gtab td{vertical-align:top;padding:5px;min-width:130px;text-align:left}.gtab th.hj{color:var(--g)}
 .gh{white-space:nowrap;text-align:center!important;min-width:56px!important;color:var(--mu)}.gh b{color:var(--tx)}
 .gf{background:var(--sf2);color:var(--mu);text-align:center!important;vertical-align:middle!important;font-weight:600}
+.avcd{font-size:14px;color:var(--g)}.avcd.perto{color:var(--red)}
 .gall{background:var(--g2);color:var(--g);border:1px solid var(--g);border-radius:8px;padding:12px 8px;margin:3px 0;text-align:center;font-weight:700;font-size:13px;letter-spacing:.5px}
 .ga{position:relative;border-left:4px solid var(--c);background:var(--sf2);border-radius:8px;padding:4px 22px 4px 7px;margin:3px 0;font-size:13px;line-height:1.25;transition:opacity .15s}
 .ga .gt{font-weight:700;margin-right:5px}.ga .gp{color:var(--mu)}.ga small{display:block;color:var(--mu);font-size:11px}
@@ -353,6 +354,28 @@ const foraAno=d=>!!(E.ano&&E.ano.ini&&(d<E.ano.ini||d>E.ano.fim));
 function semanaInicial(){if(E&&E.ano&&E.ano.ini&&TODAY<E.ano.ini)ws=mondayOf(E.ano.ini);else if(E&&E.ano&&E.ano.fim&&TODAY>E.ano.fim)ws=mondayOf(E.ano.fim);else ws=mondayOf(TODAY)}
 function stAula(a,data,M){const m=M[a.p];if(!m)return'off';return m.planos.has(data+'|'+a.i)?'ok':'pend'}
 
+
+/* ---------- avisos ---------- */
+const TIPOS=['Reunião de pais','Evento escolar','Conselho de classe','Outro'];
+const CORAV={'Reunião de pais':'#2e86de','Evento escolar':'#16a085','Conselho de classe':'#8e44ad','Outro':'#7f8c8d'};
+function faltam(d){const n=Math.round((pd(d)-pd(TODAY))/864e5);return n<0?'Já passou':n===0?'É hoje':n===1?'Falta 1 dia':'Faltam '+n+' dias'}
+function cardAviso(a,apagar){const n=Math.round((pd(a.data)-pd(TODAY))/864e5);
+  return`<div class="cfg" style="${n<0?'opacity:.55':''}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="chip" style="--c:${CORAV[a.tipo]||'#7f8c8d'}">${esc(a.tipo)}</span><b class="avcd ${n>=0&&n<=3?'perto':''}">${faltam(a.data)}</b></div>
+<div style="white-space:pre-wrap">${esc(a.msg)}</div><small class="hint">Evento: <b>${fmtA(a.data)}</b> · publicado em ${fmtA(a.pub)}</small>${apagar?`<button class="link" style="color:var(--red);align-self:flex-start" onclick="apagarAviso('${a.id}')">Apagar aviso</button>`:''}</div>`}
+function listaAvisos(L,apagar){L=[...(L||[])];const fut=L.filter(a=>a.data>=TODAY).sort((a,b)=>a.data<b.data?-1:1),pas=L.filter(a=>a.data<TODAY).sort((a,b)=>a.data<b.data?1:-1);
+  if(!L.length)return'<p class="hint" style="margin-top:12px">Nenhum aviso por enquanto.</p>';
+  return fut.map(a=>cardAviso(a,apagar)).join('')+(pas.length?'<h3 style="margin:18px 0 0">Já passaram</h3>'+pas.slice(0,10).map(a=>cardAviso(a,apagar)).join(''):'')}
+function vAvisos(){return`<div class="cfg"><h3><i class="i i-pin"></i> Novo aviso</h3><p class="hint">O aviso aparece na aba Avisos do app dos professores, com a contagem de dias até o evento.</p>
+<label class="f">Tipo de aviso</label><select id="avt">${TIPOS.map(t=>`<option>${t}</option>`).join('')}</select>
+<label class="f">Data do evento</label><input id="avd" type="date" min="${TODAY}">
+<label class="f">Mensagem</label><textarea id="avm" rows="4" placeholder="Escreva o comunicado para os professores"></textarea>
+<button class="btn" onclick="publicarAviso()">Publicar aviso</button></div>${listaAvisos(E.avisos,1)}`}
+async function salvarAvisos(msg){try{await db.collection('escolas').doc(COD).update({avisos:E.avisos||[]});if(msg)toast(msg)}catch(e){toast(msgErro(e)||'Não consegui salvar')}render()}
+function publicarAviso(){const tipo=document.getElementById('avt').value,data=document.getElementById('avd').value,msg=document.getElementById('avm').value.trim();
+  if(!data)return toast('Coloque a data do evento');if(!msg)return toast('Escreva a mensagem');
+  E.avisos=(E.avisos||[]).concat({id:Date.now().toString(36),tipo,msg,data,pub:TODAY});salvarAvisos('Aviso publicado')}
+function apagarAviso(id){abrirSheet(`<h2>Apagar aviso?</h2><p>Ele some do app de todos os professores.</p><div class="wnav"><button class="btn sec" onclick="fechar()">Cancelar</button><button class="btn red" onclick="E.avisos=(E.avisos||[]).filter(a=>a.id!=='${id}');fechar();salvarAvisos('Aviso apagado')">Apagar</button></div>`)}
+
 /* telas */
 function render(){const el=document.getElementById('app');
   if(carregando){el.innerHTML='<p class="hint" style="text-align:center;margin-top:40px">Carregando…</p>';return}
@@ -360,8 +383,8 @@ function render(){const el=document.getElementById('app');
   if(!user){el.innerHTML=`${er}<div class="gcard"><h2>Painel da gestão pedagógica</h2><p class="hint">Importe o horário da escola, acompanhe a semana de cada professor e veja quais aulas estão com plano pendente.</p><button class="btn" style="width:100%" onclick="entrar()">Entrar com Google</button><p class="hint" style="margin-top:12px">É professor? Use o app em <a href="/">${location.host||'o app'}</a> e digite o código da escola em Ajustes.</p></div>`;return}
   if(!COD){el.innerHTML=`${er}<div class="gcard"><h2>Cadastrar escola</h2><p class="hint">Conectado como <b>${esc(user.email)}</b>. Ainda não há escola ligada a este e-mail.</p><label class="f">Nome da escola</label><input id="nesc" placeholder="Inserir nome completo da escola"><button class="btn" id="bcria" style="width:100%;margin-top:12px" onclick="criarEscola()">Criar escola</button><p class="hint" style="margin-top:12px">Se outra pessoa da gestão já cadastrou, peça para ela adicionar seu e-mail na aba Escola.</p><button class="link" onclick="sair()">Sair</button></div>`;return}
   document.getElementById('sub').textContent=E.nome+' · código '+COD;
-  const T=[['semana','Semana','semana'],['profs','Professores','lista'],['escola','Escola','escola']];
-  el.innerHTML=er+`<div class="tabs">${T.map(([k,n,i])=>`<button class="tab ${aba===k?'on':''}" onclick="aba='${k}';render()"><i class="i i-${i}"></i> ${n}</button>`).join('')}</div>`+(aba==='semana'?vSemana():aba==='profs'?vProfs():vEscola())}
+  const T=[['semana','Semana','semana'],['profs','Professores','lista'],['avisos','Avisos','pin'],['escola','Escola','escola']];
+  el.innerHTML=er+`<div class="tabs">${T.map(([k,n,i])=>`<button class="tab ${aba===k?'on':''}" onclick="aba='${k}';render()"><i class="i i-${i}"></i> ${n}</button>`).join('')}</div>`+(aba==='semana'?vSemana():aba==='profs'?vProfs():aba==='avisos'?vAvisos():vEscola())}
 function semHorario(){return`<div class="gcard"><h3>Ainda não há horário</h3><p class="hint">Importe a planilha com o horário da escola para começar.</p><button class="btn" onclick="aba='escola';render()"><i class="i i-up"></i> Importar horário</button></div>`}
 function vSemana(){if(!(E.aulas||[]).length)return semHorario();const M=statusProf();const dias=[1,2,3,4,5].map(d=>({d,data:iso(addD(ws,d-1))}));
   const slots=[...(E.slots||[])].sort((a,b)=>a.ini<b.ini?-1:1);const P=[...E.profs].sort((a,b)=>a.nome.localeCompare(b.nome));
