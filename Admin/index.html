@@ -253,6 +253,7 @@ main.gm{max-width:1280px!important;margin:0 auto!important;padding:16px 14px 60p
 .gtab td{vertical-align:top;padding:5px;min-width:130px;text-align:left}.gtab th.hj{color:var(--g)}
 .gh{white-space:nowrap;text-align:center!important;min-width:56px!important;color:var(--mu)}.gh b{color:var(--tx)}
 .gf{background:var(--sf2);color:var(--mu);text-align:center!important;vertical-align:middle!important;font-weight:600}
+.gall{background:var(--g2);color:var(--g);border:1px solid var(--g);border-radius:8px;padding:12px 8px;margin:3px 0;text-align:center;font-weight:700;font-size:13px;letter-spacing:.5px}
 .ga{position:relative;border-left:4px solid var(--c);background:var(--sf2);border-radius:8px;padding:4px 22px 4px 7px;margin:3px 0;font-size:13px;line-height:1.25;transition:opacity .15s}
 .ga .gt{font-weight:700;margin-right:5px}.ga .gp{color:var(--mu)}.ga small{display:block;color:var(--mu);font-size:11px}
 .ga.dim{opacity:.28}.ga.on{outline:2px solid var(--g);background:var(--g2)}
@@ -366,6 +367,7 @@ function vSemana(){if(!(E.aulas||[]).length)return semHorario();const M=statusPr
   const slots=[...(E.slots||[])].sort((a,b)=>a.ini<b.ini?-1:1);const P=[...E.profs].sort((a,b)=>a.nome.localeCompare(b.nome));
   let tot=0,ok=0,pe=0,off=0;dias.forEach(x=>{if(diaEsc(x.data)||foraAno(x.data))return;E.aulas.forEach(a=>{if(a.d!==x.d||!a.p||(filtroP&&a.p!==filtroP))return;tot++;const s=stAula(a,x.data,M);s==='ok'?ok++:s==='pend'?pe++:off++})});
   const cel=(x,s)=>{const L=E.aulas.filter(a=>a.d===x.d&&a.i===s.ini).sort((a,b)=>a.t.localeCompare(b.t,'pt',{numeric:true}));
+    if(L.length&&L.every(a=>!a.p)&&new Set(L.map(a=>a.c)).size===1)return`<div class="gall">${esc((L[0].c||'').toUpperCase())}</div>`;
     const fa=foraAno(x.data);return L.map(a=>{const st=fa||!a.p?'':stAula(a,x.data,M);const on=filtroP&&a.p===filtroP,dim=filtroP&&!on;return`<div class="ga ${dim?'dim':''} ${on?'on':''}" style="--c:${corT(a.t)}" title="${a.p?esc(nomeP(a.p)):''}"><span class="gt">${esc(a.t)}</span>${a.p?`<span class="gp">${esc(curto(nomeP(a.p)))}</span>`:''}${st?`<i class="gs gs-${st}" title="${st==='ok'?'Plano feito':st==='pend'?'Plano pendente':'Professor ainda não entrou no app'}"></i>`:''}<small>${esc(a.c||'')}</small></div>`}).join('')};
   const fim=addD(ws,4);
   return`<div class="gbar"><div class="gnav"><button class="btn sec sm" onclick="ws=addD(ws,-7);render()" aria-label="Semana anterior">‹</button><b>${fmt(iso(ws))} a ${fmtA(iso(fim))}</b><button class="btn sec sm" onclick="ws=addD(ws,7);render()" aria-label="Próxima semana">›</button><button class="link" onclick="semanaInicial();render()">Hoje</button></div>
