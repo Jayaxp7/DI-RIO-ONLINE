@@ -403,11 +403,11 @@ const LIM_PRES=75;
 function normN(n){return String(n||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR')}
 function turmasG(){const s=new Set();(E.aulas||[]).forEach(a=>{if(a.t&&!/^todas/i.test(a.t))s.add(a.t)});for(const k in DI)for(const t in (DI[k].turmas||{}))s.add(t);return[...s].sort((a,b)=>a.localeCompare(b,'pt',{numeric:true}))}
 function dadosTurma(t){const AL=new Map(),COL=new Map();
-  const add=n=>{const k=normN(n);if(!AL.has(k))AL.set(k,{nome:n,aulas:0,faltas:0,notas:{}});return AL.get(k)};
+  const add=n=>{const k=normN(n);if(!AL.has(k))AL.set(k,{nome:n,aulas:0,faltas:0,fj:0,notas:{}});return AL.get(k)};
   for(const uid in DI){const d=DI[uid],x=(d.turmas||{})[t];if(!x)continue;const pn=d.prof?nomeP(d.prof):(d.nome||'Professor');
     (x.alunos||[]).forEach(add);
     const lista=new Set((x.alunos||[]).map(normN));
-    for(const dt in (x.ch||{})){const f=new Set((x.ch[dt]||[]).map(normN));lista.forEach(k=>{const a=AL.get(k);a.aulas++;if(f.has(k))a.faltas++})}
+    for(const dt in (x.ch||{})){const f=new Set((x.ch[dt]||[]).map(normN)),j=new Set(((x.fj||{})[dt]||[]).map(normN));lista.forEach(k=>{const a=AL.get(k);a.aulas++;if(f.has(k))a.faltas++;else if(j.has(k))a.fj++})}
     (x.av||[]).filter(a=>!bimG||a.bim===bimG).forEach(av=>{const ck=(av.comp||'Matéria')+'|'+uid;if(!COL.has(ck))COL.set(ck,{comp:av.comp||'Matéria',prof:pn});
       const v=(x.v||{})[av.id]||{};for(const n in v){const a=add(n);(a.notas[ck]=a.notas[ck]||[]).push(+v[n])}})}
   const al=[...AL.values()].sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));al.forEach(a=>{a.pres=a.aulas?Math.round(100*(a.aulas-a.faltas)/a.aulas):null});
@@ -421,9 +421,9 @@ function vTurmasG(){const ts=turmasG();if(!ts.length)return semHorario();if(!ts.
   if(!al.length)return h+`<div class="gcard"><h3>${esc(turG)}</h3><p class="hint">Nenhum professor enviou a lista de alunos desta turma ainda. Os dados aparecem aqui quando o professor cadastrar os alunos na aba Turmas do app (com o código da escola).</p></div>`;
   h+=`<div class="gres"><span><b>${al.length}</b> alunos</span><span><b>${pm==null?'–':pm+'%'}</b> presença média</span><span style="${alerta?'color:var(--red)':''}"><b>${alerta}</b> com presença abaixo de ${LIM_PRES}%</span><span class="hint">${env} professor${env===1?'':'es'} enviando</span></div>`;
   if(alerta)h+=`<div class="box" style="background:var(--rosa);border-color:var(--red);color:var(--red);margin:0 0 10px"><b><i class="i i-warn"></i> Atenção à frequência:</b> ${al.filter(a=>a.pres!=null&&a.pres<LIM_PRES).map(a=>esc(a.nome)+' ('+a.pres+'%)').join(', ')}</div>`;
-  h+=`<div class="gwrap"><table class="tgt"><tr><th style="text-align:left">Aluno</th>${cols.map(([k,c])=>`<th>${esc(c.comp)}<br><small class="hint">${esc(c.prof)}</small></th>`).join('')}<th>Faltas</th><th>Presença</th></tr>
-${al.map(a=>{const al2=a.pres!=null&&a.pres<LIM_PRES;return`<tr class="${al2?'alrt':''}"><td style="text-align:left"><b>${esc(a.nome)}</b>${al2?' <span class="bdg">faltando muito</span>':''}</td>${cols.map(([k])=>{const vs=a.notas[k]||[];const m=vs.length?vs.reduce((s,v)=>s+v,0)/vs.length:null;return`<td class="${m!=null&&m<6?'nb':''}">${nf1(m)}</td>`}).join('')}<td>${a.aulas?a.faltas:'–'}</td><td><b class="${al2?'nb':a.pres!=null&&a.pres<85?'na':''}">${a.pres==null?'–':a.pres+'%'}</b></td></tr>`}).join('')}</table></div>
-<p class="hint" style="margin-top:10px">Notas: média das avaliações ${bimG?'do '+bimG+'º bimestre':'do ano'} em cada matéria. Presença: dias com chamada em que o aluno estava presente, somando todos os professores da turma. Em vermelho: nota abaixo de 6 e presença abaixo de ${LIM_PRES}%.</p>`;
+  h+=`<div class="gwrap"><table class="tgt"><tr><th style="text-align:left">Aluno</th>${cols.map(([k,c])=>`<th>${esc(c.comp)}<br><small class="hint">${esc(c.prof)}</small></th>`).join('')}<th>Faltas</th><th>FJ</th><th>Presença</th></tr>
+${al.map(a=>{const al2=a.pres!=null&&a.pres<LIM_PRES;return`<tr class="${al2?'alrt':''}"><td style="text-align:left"><b>${esc(a.nome)}</b>${al2?' <span class="bdg">faltando muito</span>':''}</td>${cols.map(([k])=>{const vs=a.notas[k]||[];const m=vs.length?vs.reduce((s,v)=>s+v,0)/vs.length:null;return`<td class="${m!=null&&m<6?'nb':''}">${nf1(m)}</td>`}).join('')}<td>${a.aulas?a.faltas:'–'}</td><td>${a.aulas?a.fj:'–'}</td><td><b class="${al2?'nb':a.pres!=null&&a.pres<85?'na':''}">${a.pres==null?'–':a.pres+'%'}</b></td></tr>`}).join('')}</table></div>
+<p class="hint" style="margin-top:10px">Notas: média das avaliações ${bimG?'do '+bimG+'º bimestre':'do ano'} em cada matéria. Presença: dias com chamada sem falta (falta justificada, FJ, não conta como falta), somando todos os professores da turma. Em vermelho: nota abaixo de 6 e presença abaixo de ${LIM_PRES}%.</p>`;
   return h}
 function semHorario(){return`<div class="gcard"><h3>Ainda não há horário</h3><p class="hint">Importe a planilha com o horário da escola para começar.</p><button class="btn" onclick="aba='escola';render()"><i class="i i-up"></i> Importar horário</button></div>`}
 function vSemana(){if(!(E.aulas||[]).length)return semHorario();const M=statusProf();const dias=[1,2,3,4,5].map(d=>({d,data:iso(addD(ws,d-1))}));
