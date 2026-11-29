@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Organizador de aulas para professores: horário do ano letivo, plano de aula em Word e habilidades da BNCC.">
-<meta name="theme-color" content="#0e6f7a">
+<meta name="theme-color" content="#1E2A44">
 <title>Organizador de Aulas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -375,6 +376,41 @@ html[data-t=dark] .bl-semana{--bc:#4fb8c4}html[data-t=dark] .bl-mes{--bc:#6ea2f0
 
 /* Arte do Calendário (uma por mês) */
 .ta.tem img{object-fit:cover;max-height:none;border-radius:14px}
+
+/* ===== Design novo (referência do Vinicius): creme + azul-marinho, Space Grotesk + Inter ===== */
+:root{--g:#2B4C9B;--g2:#E1E8F7;--g3:#1E2A44;--tx:#1E2A44;--mu:#5B6478;--bd:#E6E2D8;--bg:#F6F4EE;--sf:#fff;--sf2:#FBFAF6;--red:#C2410C;--rosa:#FBE7DC;--sh:0 1px 0 #DAD6CB;--sh2:0 2px 0 #DAD6CB,0 10px 24px rgba(30,42,68,.08)}
+html[data-t=dark]{--g:#8FA8E8;--g2:#1f2a44;--g3:#c9d4ef;--tx:#E7EAF2;--mu:#9aa3b5;--bd:#2c3446;--bg:#12151c;--sf:#1a1f2a;--sf2:#171b25;--sh:0 1px 0 #262d3c;--sh2:0 2px 0 #262d3c}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+h1,h2,h3,.h0t,.hs,.tl b,header .ttl,header h1{font-family:'Space Grotesk',Inter,sans-serif}
+header,html[data-t=dark] header{background:#1E2A44}
+.btn,button.pri,.tab.on{background:var(--g);border-color:var(--g)}
+.h0{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:8px 0 20px}
+.h0d{font-size:14px;color:var(--mu)}
+.h0t{margin:2px 0 0;font-size:30px;font-weight:700;letter-spacing:-.01em;color:var(--tx)}
+.h0b{position:relative;width:46px;height:46px;border-radius:23px;border:1px solid #DAD6CB;background:var(--sf);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--tx);flex:none}
+html[data-t=dark] .h0b{border-color:var(--bd)}
+.h0b .i{width:20px;height:20px}
+.h0n{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:5px;background:#C2410C;border:2px solid var(--sf)}
+.hero{background:#2B4C9B;color:#fff;border-radius:22px;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.hero>div{display:flex;flex-direction:column;gap:6px}
+.hl{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.hs{font-size:26px;font-weight:700;line-height:1.15}
+.hx{font-size:14px;opacity:.9}
+.hero button{height:48px;padding:0 20px;border:none;border-radius:14px;background:#fff;color:#2B4C9B;font:600 15px Inter,sans-serif;display:flex;align-items:center;gap:8px;cursor:pointer}
+.hero button .i{width:16px;height:16px;display:inline-block;transform:scaleX(-1)}
+.tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:900px){.tg{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.h0t{font-size:36px}.hs{font-size:28px}}
+.tl{all:unset;box-sizing:border-box;cursor:pointer;background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px;transition:transform .2s var(--ease),box-shadow .2s}
+.tl:hover{box-shadow:var(--sh2)}.tl:active{transform:scale(.98)}
+.tl:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.ti{width:52px;height:52px;border-radius:15px;background:var(--tb);color:var(--tc);display:flex;align-items:center;justify-content:center}
+.ti .i{width:25px;height:25px}
+.tl b{display:block;font-size:19px;font-weight:700;color:var(--tx)}
+.tl small{display:block;font-size:13px;color:var(--mu);margin-top:2px}
+.tl em{align-self:flex-start;font-style:normal;font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--tb);color:var(--tc)}
+.tl em{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.tl em.alerta{background:#C2410C;color:#fff}
+html[data-t=dark] .ti,html[data-t=dark] .tl em:not(.alerta){background:color-mix(in srgb,var(--tc) 22%,var(--sf));color:color-mix(in srgb,var(--tc) 45%,#fff)}
+@media(max-width:420px){.tl{padding:15px;gap:12px}.tl b{font-size:17px}.hero{padding:18px}.hs{font-size:23px}.hero button{width:100%;justify-content:center}}
 </style>
 </head>
 <body>
@@ -729,9 +765,12 @@ window.addEventListener('popstate',()=>{if(modo==='app'&&view!=='inicio'){view='
 function irInicio(){view='inicio';listaModo='';lim=40;saveUI();render();window.scrollTo(0,0)}
 function abrirBloco(v){try{history.pushState({bloco:v},'')}catch(e){}view=v;listaModo='';lim=40;saveUI();render();window.scrollTo(0,0)}
 function proxAula(){const inf=diaInfo(TODAY);const h=new Date().toTimeString().slice(0,5);const a=(inf.aulas||[]).filter(a=>!a.info.cancel).find(a=>a.slot.fim>h);if(a)return'Próxima: '+a.turma+' às '+a.slot.ini;return inf.aulas&&inf.aulas.length?'Aulas de hoje concluídas':'Hoje sem aula'}
-function vInicio(){const av=(S.avisos||[]).filter(a=>a.data>=TODAY).length;const nome=(S.prof.nome||'').split(' ')[0];
-  const B=[['semana','Horário','Sua semana de aulas',proxAula()],['mes','Calendário','Mês inteiro',MESES[new Date().getMonth()]],['lista','Próximas aulas','Planos e assuntos',''],['resumo','Resumo','Seu ano letivo',porSemana()+' aulas por semana'],['avisos','Avisos','Recados da coordenação',av?av+(av>1?' avisos novos':' aviso novo'):'Nenhum aviso novo'],['config','Configurações','Turmas, horários e backup','']];
-  return`<h2 class="oi">Olá${nome?', '+esc(nome):''}!</h2><p class="hint">${fmtLong(TODAY)}</p><div class="blk">${B.map(([v,t,d,x])=>`<button class="bl bl-${v}" onclick="abrirBloco('${v}')"><span class="ta"><img src="/arte/${v==='mes'?'mes-'+String(new Date().getMonth()+1).padStart(2,'0'):v}.png" alt="" onload="this.parentNode.classList.add('tem')" onerror="if('${v}'==='mes'&&!this.dataset.f){this.dataset.f=1;this.src='/arte/mes.png'}else this.remove()"><i class="i i-${v==='avisos'?'pin':v}"></i></span><span class="bt"><b>${t}</b><small>${d}</small>${x?`<em>${esc(x)}</em>`:''}</span></button>`).join('')}</div>`}
+function vInicio(){const av=(S.avisos||[]).filter(a=>a.data>=TODAY).length;const nome=(S.prof.nome||'').split(' ')[0];const avt=av?av+(av>1?' avisos novos':' aviso novo'):'';
+  const C={semana:['#0F6B66','#DDF0EE'],mes:['#2B4C9B','#E1E8F7'],lista:['#A4500F','#FBE9D7'],resumo:['#5B3BB5','#ECE6FA'],avisos:['#A3203A','#FBE2E6'],config:['#3F4657','#ECEAE4']};
+  const B=[['semana','Horário','Sua semana de aulas',proxAula()],['mes','Calendário','Mês inteiro',MESES[new Date().getMonth()]],['lista','Próximas aulas','Planos e assuntos',''],['resumo','Resumo','Seu ano letivo',porSemana()+' aulas/semana'],['avisos','Avisos','Recados da coordenação',avt],['config','Configurações','Turmas, horários e backup','']];
+  return`<div class="h0"><div><span class="h0d">${fmtLong(TODAY)}</span><h1 class="h0t">Olá${nome?', '+esc(nome):''}!</h1></div><button class="h0b" aria-label="Avisos" onclick="abrirBloco('avisos')"><i class="i i-pin"></i>${av?'<span class="h0n"></span>':''}</button></div>
+<section class="hero"><div><span class="hl">Hoje</span><span class="hs">${esc(proxAula())}</span><span class="hx">${porSemana()} aulas por semana${av?' · '+avt:''}</span></div><button onclick="abrirBloco('semana')">Ver semana <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button></section>
+<div class="tg">${B.map(([v,t,d,x])=>`<button class="tl" style="--tc:${C[v][0]};--tb:${C[v][1]}" onclick="abrirBloco('${v}')"><span class="ti"><i class="i i-${v==='avisos'?'pin':v}"></i></span><span><b>${t}</b><small>${d}</small></span>${x?`<em class="${v==='avisos'&&av?'alerta':''}">${esc(x)}</em>`:''}</button>`).join('')}</div>`}
 function badge(inf){if(inf.tipo==='feriado')return'<span class="badge fer">Feriado</span>';if(inf.tipo==='recesso')return'<span class="badge fer">Recesso</span>';if(inf.tipo==='extra')return'<span class="badge ext">Dia letivo extra</span>';return''}
 function hn(sl){return(S.slots.findIndex(x=>x.id===sl.id)+1)+'º horário'}
 function card(a,semHora){const i=a.info,n=IDX[a.key];return`<div class="card ${i.feita?'done':''} ${i.cancel?'cancel':''}" style="--c:${cor(a.turma)}" onclick="abrir('${a.key}')"><div class="ct">${semHora?'':`<span class="hr"><span class="hn">${hn(a.slot)}</span> ${a.slot.ini}</span>`}<span class="chip" style="--c:${cor(a.turma)}">${esc(a.turma)}</span>${i.feita?'<span class="ok"><i class="i i-check"></i></span>':''}${i.cancel?`<span class="num"><i class="i i-proib"></i> ${esc(i.cancel)}</span>`:n?`<span class="num">aula ${n}/${TOT[a.turma]}</span>`:''}</div><div class="cm"><span class="comp">${esc(a.comp)}</span>${i.aval?`<span class="tag" style="background:var(--rosa);color:var(--red);font-weight:700"><i class="i i-pin"></i> ${esc(i.aval)}</span>`:''}${i.plano?'<span class="tag"><i class="i i-nota"></i> plano</span>':''}</div><div class="as ${i.assunto?'':'vazio'}">${i.assunto?esc(i.assunto):'+ adicionar assunto do dia'}</div></div>`}
