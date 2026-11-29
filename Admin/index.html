@@ -266,6 +266,18 @@ main.gm{max-width:1280px!important;margin:0 auto!important;padding:16px 14px 60p
 .x{background:none;border:0;color:var(--red);font-size:20px;cursor:pointer;padding:0 6px}
 .gcard a{color:var(--g);font-weight:600}tr.clk{cursor:pointer}tr.clk:hover td{background:var(--sf2)}
 @media(max-width:899px){.gdesk{display:none}.gmob{display:block}.gmob .tab{padding:6px 2px;line-height:1.2}}
+
+/* Turmas: notas e presença */
+.i-turmas{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%2021v-2a4%204%200%200%200-4-4H6a4%204%200%200%200-4%204v2%22/%3E%3Ccircle%20cx%3D%229%22%20cy%3D%227%22%20r%3D%224%22/%3E%3Cpath%20d%3D%22M22%2021v-2a4%204%200%200%200-3-3.87%22/%3E%3Cpath%20d%3D%22M16%203.13a4%204%200%200%201%200%207.75%22/%3E%3C/svg%3E")}
+.tgt{width:100%;border-collapse:collapse;background:var(--sf);font-size:14px}
+.tgt th,.tgt td{padding:9px 10px;border-bottom:1px solid var(--bd);text-align:center;white-space:nowrap}
+.tgt th{font-size:13px;background:var(--sf2);position:sticky;top:0}
+.tgt td:first-child,.tgt th:first-child{position:sticky;left:0;background:inherit;z-index:1}
+.tgt tr{background:var(--sf)}
+.tgt tr.alrt{background:var(--rosa)}
+.tgt .nb{color:var(--red);font-weight:700}
+.tgt .na{color:#b7791f}
+.bdg{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:var(--red);padding:2px 7px;border-radius:999px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -325,7 +337,7 @@ tema();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',tema
 async function iniciar(){try{const b='https://www.gstatic.com/firebasejs/10.12.2/';for(const f of['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'])await carregarJS(b+f);
   firebase.initializeApp(FBC);db=firebase.firestore();
   firebase.auth().getRedirectResult().catch(e=>{erroIni=msgErro(e);render()});
-  firebase.auth().onAuthStateChanged(u=>{user=u&&!u.isAnonymous?u:null;if(unsub){unsub();unsub=null}COD=GD=E=null;ST={};if(user)minhaEscola();else{carregando=false;render()}})}
+  firebase.auth().onAuthStateChanged(u=>{user=u&&!u.isAnonymous?u:null;if(unsub){unsub();unsub=null}if(unsubD){unsubD();unsubD=null}DI={};COD=GD=E=null;ST={};if(user)minhaEscola();else{carregando=false;render()}})}
   catch(e){carregando=false;erroIni='Não consegui carregar. Confira sua internet e recarregue a página.';render()}}
 function msgErro(e){const c=e&&e.code||'';if(/popup-closed|cancelled-popup/.test(c))return'';if(/unauthorized-domain/.test(c))return'Este endereço não está autorizado no Firebase (Authentication › Configurações › Domínios autorizados).';if(/network/.test(c))return'Sem internet.';if(/permission/.test(c))return'Sem permissão. Confira se as regras do Firestore foram publicadas.';return'Erro: '+(e&&e.message||c)}
 async function entrar(){erroIni='';const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
@@ -335,7 +347,7 @@ async function minhaEscola(){carregando=true;render();try{
   const q=await db.collection('gestao').where('admins','array-contains',user.email).limit(1).get();
   if(q.empty){carregando=false;render();return}
   COD=q.docs[0].id;GD=q.docs[0].data();const d=await db.collection('escolas').doc(COD).get();E=d.exists?d.data():{nome:'Escola',profs:[],aulas:[],slots:[],feriados:[],recessos:[]};
-  semanaInicial();unsub=db.collection('escolas').doc(COD).collection('status').onSnapshot(s=>{ST={};s.forEach(x=>ST[x.id]=x.data());render()},()=>{});
+  semanaInicial();unsub=db.collection('escolas').doc(COD).collection('status').onSnapshot(s=>{ST={};s.forEach(x=>ST[x.id]=x.data());render()},()=>{});unsubD=db.collection('escolas').doc(COD).collection('diario').onSnapshot(s=>{DI={};s.forEach(x=>DI[x.id]=x.data());render()},()=>{});
 }catch(e){erroIni=msgErro(e)}carregando=false;render()}
 function gerarCod(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';const r=crypto.getRandomValues(new Uint32Array(6));for(const n of r)c+=A[n%A.length];return c}
 async function criarEscola(){const nome=document.getElementById('nesc').value.trim();if(!nome)return toast('Digite o nome da escola');const b=document.getElementById('bcria');b.disabled=true;b.textContent='Criando…';
@@ -383,8 +395,36 @@ function render(){const el=document.getElementById('app');
   if(!user){el.innerHTML=`${er}<div class="gcard"><h2>Painel da gestão pedagógica</h2><p class="hint">Importe o horário da escola, acompanhe a semana de cada professor e veja quais aulas estão com plano pendente.</p><button class="btn" style="width:100%" onclick="entrar()">Entrar com Google</button><p class="hint" style="margin-top:12px">É professor? Use o app em <a href="/">${location.host||'o app'}</a> e digite o código da escola em Ajustes.</p></div>`;return}
   if(!COD){el.innerHTML=`${er}<div class="gcard"><h2>Cadastrar escola</h2><p class="hint">Conectado como <b>${esc(user.email)}</b>. Ainda não há escola ligada a este e-mail.</p><label class="f">Nome da escola</label><input id="nesc" placeholder="Inserir nome completo da escola"><button class="btn" id="bcria" style="width:100%;margin-top:12px" onclick="criarEscola()">Criar escola</button><p class="hint" style="margin-top:12px">Se outra pessoa da gestão já cadastrou, peça para ela adicionar seu e-mail na aba Escola.</p><button class="link" onclick="sair()">Sair</button></div>`;return}
   document.getElementById('sub').textContent=E.nome+' · código '+COD;
-  const T=[['semana','Semana','semana'],['profs','Professores','lista'],['avisos','Avisos','pin'],['escola','Escola','escola']];
-  el.innerHTML=er+`<div class="tabs">${T.map(([k,n,i])=>`<button class="tab ${aba===k?'on':''}" onclick="aba='${k}';render()"><i class="i i-${i}"></i> ${n}</button>`).join('')}</div>`+(aba==='semana'?vSemana():aba==='profs'?vProfs():aba==='avisos'?vAvisos():vEscola())}
+  const T=[['semana','Semana','semana'],['profs','Professores','lista'],['turmas','Turmas','turmas'],['avisos','Avisos','pin'],['escola','Escola','escola']];
+  el.innerHTML=er+`<div class="tabs">${T.map(([k,n,i])=>`<button class="tab ${aba===k?'on':''}" onclick="aba='${k}';render()"><i class="i i-${i}"></i> ${n}</button>`).join('')}</div>`+(aba==='semana'?vSemana():aba==='profs'?vProfs():aba==='turmas'?vTurmasG():aba==='avisos'?vAvisos():vEscola())}
+/* ===== Turmas: notas e presença (vem do app dos professores) ===== */
+let DI={},unsubD=null,turG='',bimG=0;
+const LIM_PRES=75;
+function normN(n){return String(n||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR')}
+function turmasG(){const s=new Set();(E.aulas||[]).forEach(a=>{if(a.t&&!/^todas/i.test(a.t))s.add(a.t)});for(const k in DI)for(const t in (DI[k].turmas||{}))s.add(t);return[...s].sort((a,b)=>a.localeCompare(b,'pt',{numeric:true}))}
+function dadosTurma(t){const AL=new Map(),COL=new Map();
+  const add=n=>{const k=normN(n);if(!AL.has(k))AL.set(k,{nome:n,aulas:0,faltas:0,notas:{}});return AL.get(k)};
+  for(const uid in DI){const d=DI[uid],x=(d.turmas||{})[t];if(!x)continue;const pn=d.prof?nomeP(d.prof):(d.nome||'Professor');
+    (x.alunos||[]).forEach(add);
+    const lista=new Set((x.alunos||[]).map(normN));
+    for(const dt in (x.ch||{})){const f=new Set((x.ch[dt]||[]).map(normN));lista.forEach(k=>{const a=AL.get(k);a.aulas++;if(f.has(k))a.faltas++})}
+    (x.av||[]).filter(a=>!bimG||a.bim===bimG).forEach(av=>{const ck=(av.comp||'Matéria')+'|'+uid;if(!COL.has(ck))COL.set(ck,{comp:av.comp||'Matéria',prof:pn});
+      const v=(x.v||{})[av.id]||{};for(const n in v){const a=add(n);(a.notas[ck]=a.notas[ck]||[]).push(+v[n])}})}
+  const al=[...AL.values()].sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));al.forEach(a=>{a.pres=a.aulas?Math.round(100*(a.aulas-a.faltas)/a.aulas):null});
+  return{al,cols:[...COL.entries()].sort((a,b)=>a[1].comp.localeCompare(b[1].comp,'pt'))}}
+function nf1(v){return v==null||isNaN(v)?'–':v.toFixed(1).replace('.',',')}
+function vTurmasG(){const ts=turmasG();if(!ts.length)return semHorario();if(!ts.includes(turG))turG=ts.find(t=>Object.values(DI).some(d=>(d.turmas||{})[t]))||ts[0];
+  const{al,cols}=dadosTurma(turG);const ps=al.filter(a=>a.pres!=null),pm=ps.length?Math.round(ps.reduce((s,a)=>s+a.pres,0)/ps.length):null,alerta=ps.filter(a=>a.pres<LIM_PRES).length;
+  const env=Object.values(DI).filter(d=>(d.turmas||{})[turG]).length;
+  let h=`<div class="tabs" style="flex-wrap:wrap">${ts.map(t=>`<button class="tab ${t===turG?'on':''}" onclick="turG='${t.replace(/'/g,"\\'")}';render()">${esc(t)}</button>`).join('')}</div>
+<div class="gbar"><div class="tabs" style="margin:0">${[[0,'Ano todo'],[1,'1º bim'],[2,'2º bim'],[3,'3º bim'],[4,'4º bim']].map(([b,l])=>`<button class="tab ${bimG===b?'on':''}" onclick="bimG=${b};render()">${l}</button>`).join('')}</div></div>`;
+  if(!al.length)return h+`<div class="gcard"><h3>${esc(turG)}</h3><p class="hint">Nenhum professor enviou a lista de alunos desta turma ainda. Os dados aparecem aqui quando o professor cadastrar os alunos na aba Turmas do app (com o código da escola).</p></div>`;
+  h+=`<div class="gres"><span><b>${al.length}</b> alunos</span><span><b>${pm==null?'–':pm+'%'}</b> presença média</span><span style="${alerta?'color:var(--red)':''}"><b>${alerta}</b> com presença abaixo de ${LIM_PRES}%</span><span class="hint">${env} professor${env===1?'':'es'} enviando</span></div>`;
+  if(alerta)h+=`<div class="box" style="background:var(--rosa);border-color:var(--red);color:var(--red);margin:0 0 10px"><b><i class="i i-warn"></i> Atenção à frequência:</b> ${al.filter(a=>a.pres!=null&&a.pres<LIM_PRES).map(a=>esc(a.nome)+' ('+a.pres+'%)').join(', ')}</div>`;
+  h+=`<div class="gwrap"><table class="tgt"><tr><th style="text-align:left">Aluno</th>${cols.map(([k,c])=>`<th>${esc(c.comp)}<br><small class="hint">${esc(c.prof)}</small></th>`).join('')}<th>Faltas</th><th>Presença</th></tr>
+${al.map(a=>{const al2=a.pres!=null&&a.pres<LIM_PRES;return`<tr class="${al2?'alrt':''}"><td style="text-align:left"><b>${esc(a.nome)}</b>${al2?' <span class="bdg">faltando muito</span>':''}</td>${cols.map(([k])=>{const vs=a.notas[k]||[];const m=vs.length?vs.reduce((s,v)=>s+v,0)/vs.length:null;return`<td class="${m!=null&&m<6?'nb':''}">${nf1(m)}</td>`}).join('')}<td>${a.aulas?a.faltas:'–'}</td><td><b class="${al2?'nb':a.pres!=null&&a.pres<85?'na':''}">${a.pres==null?'–':a.pres+'%'}</b></td></tr>`}).join('')}</table></div>
+<p class="hint" style="margin-top:10px">Notas: média das avaliações ${bimG?'do '+bimG+'º bimestre':'do ano'} em cada matéria. Presença: dias com chamada em que o aluno estava presente, somando todos os professores da turma. Em vermelho: nota abaixo de 6 e presença abaixo de ${LIM_PRES}%.</p>`;
+  return h}
 function semHorario(){return`<div class="gcard"><h3>Ainda não há horário</h3><p class="hint">Importe a planilha com o horário da escola para começar.</p><button class="btn" onclick="aba='escola';render()"><i class="i i-up"></i> Importar horário</button></div>`}
 function vSemana(){if(!(E.aulas||[]).length)return semHorario();const M=statusProf();const dias=[1,2,3,4,5].map(d=>({d,data:iso(addD(ws,d-1))}));
   const slots=[...(E.slots||[])].sort((a,b)=>a.ini<b.ini?-1:1);const P=[...E.profs].sort((a,b)=>a.nome.localeCompare(b.nome));
