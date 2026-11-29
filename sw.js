@@ -1,5 +1,5 @@
 // Organizador de Aulas - funciona offline
-const CACHE='aulas-v2';
+const CACHE='aulas-v3';
 const BASE=['/','/index.html','/bncc.json','/bncc-temas.json','/manifest.webmanifest','/icon-192.png','/icon-512.png'];
 const DOCX='https://cdn.jsdelivr.net/npm/docx@9.16.1/dist/index.iife.js';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(BASE).then(()=>c.add(DOCX).catch(()=>{}))));self.skipWaiting()});
@@ -10,4 +10,4 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
   // páginas e dados: tenta a internet primeiro (pega a versão nova do GitHub), se não tiver usa a cópia salva
   if(r.mode==='navigate'||u.pathname.endsWith('.json')){const nav=r.mode==='navigate',key=nav?(/gestao/.test(u.pathname)?'/gestao.html':'/'):r;
     e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(CACHE).then(k=>k.put(key,c))}return res}).catch(()=>caches.match(key).then(x=>x||caches.match('/index.html'))));return}
-  e.respondWith(caches.match(r).then(x=>x||fetch(r).then(res=>{const c=res.clone();caches.open(CACHE).then(k=>k.put(r,c));return res})))});
+  e.respondWith(caches.match(r).then(x=>x||fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(CACHE).then(k=>k.put(r,c))}return res})))});
