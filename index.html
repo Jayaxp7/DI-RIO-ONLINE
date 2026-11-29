@@ -563,6 +563,8 @@ html[data-t=dark] .bkst{color:#7fd1a6}html[data-t=dark] .bkst.alerta{color:var(-
 .pf{width:44px;height:44px;border-radius:12px;font:700 15px Inter,sans-serif;cursor:pointer;flex:none}
 .pf.p{background:#E3F1EA;color:#1F5C41;border:1px solid #B9DCCB}
 .pf.f{background:#C2410C;color:#fff;border:none}
+.pf.j{background:#FEF3C7;color:#92400E;border:1px solid #F3D28B;font-size:13px}
+html[data-t=dark] .pf.j{background:#3a2f12;color:#f5cf7a;border-color:#5c4a1c}
 .nota{width:64px;height:44px;border-radius:12px;text-align:center;font:600 16px Inter,sans-serif;border:1px solid #DAD6CB;background:var(--bg);color:var(--tx);flex:none;display:flex;align-items:center;justify-content:center}
 .nota.baixa{border:1.5px solid #C2410C;background:#FBE7DC;color:#9A3412}
 .nota.vazia{border:1.5px dashed #9AA1B0;background:var(--sf)}
@@ -880,7 +882,7 @@ async function enviarStatus(){if(!ESCOLA||!S.escola)return;try{const db=await fb
   const ini={};S.slots.forEach(s=>ini[s.id]=s.ini);const planos=Object.keys(S.aulas).filter(k=>S.aulas[k]&&S.aulas[k].plano).map(k=>{const[d,s]=k.split('|');return ini[s]?d+'|'+ini[s]:null}).filter(Boolean);
   await db.collection('escolas').doc(S.escola.cod).collection('status').doc(uid).set({prof:S.escola.prof,nome:S.prof.nome||'',planos,em:Date.now()})
   const tu={};for(const t of minhasTurmas()){const al=alunosDe(t);if(!al.length)continue;const N=(S.notas&&S.notas[t])||{avs:[],v:{}},c0=compsTurma(t)[0]||S.prof.disc||'';
-    tu[t]={alunos:al,ch:(S.chamadas&&S.chamadas[t])||{},av:N.avs.map(a=>({id:a.id,nome:a.nome,bim:a.bim,comp:a.comp||c0})),v:N.v||{}}}
+    tu[t]={alunos:al,ch:(S.chamadas&&S.chamadas[t])||{},fj:(S.chamFJ&&S.chamFJ[t])||{},av:N.avs.map(a=>({id:a.id,nome:a.nome,bim:a.bim,comp:a.comp||c0})),v:N.v||{}}}
   await db.collection('escolas').doc(S.escola.cod).collection('diario').doc(uid).set({prof:S.escola.prof,nome:S.prof.nome||'',turmas:tu,em:Date.now()})}catch(e){}}
 function sairEscola(){abrirSheet(`<h2>Desvincular da escola?</h2><p>Seu horário continua no app, mas não recebe mais as mudanças da gestão e a gestão deixa de ver seus planos pendentes.</p><div class="wnav"><button class="btn sec" onclick="fechar()">Cancelar</button><button class="btn red" onclick="S.escola=null;salvar(true);fechar();render()">Desvincular</button></div>`)}
 function secEscola(){if(!ESCOLA)return'';if(!S.escola)return`<div class="cfg"><h3><i class="i i-escola"></i> Código da escola</h3><p class="hint">Se a gestão da sua escola cadastrou o horário no Organizador, digite o código e seu horário chega pronto.</p><button class="btn" onclick="telaCodigo()">Digitar código da escola</button></div>`;
@@ -971,17 +973,25 @@ function salvarAlunos(ord){let l=document.getElementById('alTx').value.split('\n
 function chamadasDe(t){return(S.chamadas&&S.chamadas[t])||{}}
 function dataPadraoCh(t){if(aulasTurma(t,TODAY).length)return TODAY;for(let i=1;i<60;i++){const d=iso(addD(pd(TODAY),-i));if(d<S.ano.ini)break;if(aulasTurma(t,d).length)return d}return TODAY}
 function vChamada(){const t=tSel,al=alunosDe(t);if(!chData)chData=dataPadraoCh(t);const CH=chamadasDe(t),feita=!!CH[chData];
-  if(!chTmp||chTmp.d!==chData)chTmp={d:chData,f:new Set(CH[chData]||[])};
+  const FJ=fjDe(t);if(!chTmp||chTmp.d!==chData)chTmp={d:chData,f:new Set(CH[chData]||[]),j:new Set(FJ[chData]||[])};const nj=al.filter(a=>chTmp.j.has(a)).length;const totj={};for(const d in FJ)for(const a of FJ[d])totj[a]=(totj[a]||0)+1;
   const nf=al.filter(a=>chTmp.f.has(a)).length,na=aulasTurma(t,chData).length;
   const tot={};for(const d in CH)for(const a of CH[d])tot[a]=(tot[a]||0)+1;
   const hist=Object.keys(CH).sort().reverse();
   return`<div class="chd"><label class="f" for="chDt">Dia da chamada</label><input type="date" id="chDt" value="${chData}" onchange="chData=this.value;chTmp=null;render()"><span class="hint">${na?na+(na>1?' aulas nesse dia':' aula nesse dia'):'Sem aula dessa turma nesse dia'}${feita?' · <b style="color:var(--ok,#1F5C41)">chamada já salva</b>':''}</span></div>
-<div class="chs"><div class="chp"><b>${al.length-nf}</b><small>presentes</small></div><div class="chf"><b>${nf}</b><small>faltas</small></div><button class="cht" onclick="chTmp.f.clear();render()">Todos presentes</button></div>
-<div class="alist">${al.map((a,i)=>{const f=chTmp.f.has(a);return`<div class="ali"><span class="aln">${String(i+1).padStart(2,'0')}</span><span class="alnm">${esc(a)}${tot[a]?`<small>${tot[a]} falta${tot[a]>1?'s':''} no ano</small>`:''}</span><button class="pf ${f?'f':'p'}" aria-label="${f?'Falta':'Presente'}: ${esc(a)}" onclick="togF(${i})">${f?'F':'P'}</button></div>`}).join('')}</div>
-<div class="tfoot"><button class="btn" onclick="salvarCh()">${feita?'Atualizar chamada':'Salvar chamada'}</button></div>
-${hist.length?`<div class="cfg"><h3>Chamadas feitas</h3>${hist.slice(0,30).map(d=>`<div class="hrow" onclick="chData='${d}';chTmp=null;render();window.scrollTo(0,0)"><span>${fmtLong(d)}</span><b class="${CH[d].length?'hf':''}">${CH[d].length?CH[d].length+(CH[d].length>1?' faltas':' falta'):'todos presentes'}</b></div>`).join('')}</div>`:''}`}
-function togF(i){const a=alunosDe(tSel)[i];chTmp.f.has(a)?chTmp.f.delete(a):chTmp.f.add(a);render()}
-function salvarCh(){const al=alunosDe(tSel);const f=al.filter(a=>chTmp.f.has(a));S.chamadas=Object.assign({},S.chamadas);S.chamadas[tSel]=Object.assign({},S.chamadas[tSel],{[chData]:f});salvar(true);render();toast('Chamada salva: '+f.length+(f.length===1?' falta':' faltas'))}
+<div class="chs"><div class="chp"><b>${al.length-nf-nj}</b><small>presentes</small></div><div class="chf"><b>${nf}</b><small>faltas${nj?' · '+nj+' FJ':''}</small></div><button class="cht" onclick="chTmp.f.clear();chTmp.j.clear();render()">Todos presentes</button></div><p class="hint" style="margin:-4px 0 10px">Toque no botão do aluno: P → F → FJ (falta justificada).</p>
+<div class="alist">${al.map((a,i)=>{const f=chTmp.f.has(a),j=chTmp.j.has(a),fx=[tot[a]?tot[a]+' falta'+(tot[a]>1?'s':''):'',totj[a]?totj[a]+' FJ':''].filter(Boolean).join(' · ');return`<div class="ali"><span class="aln">${String(i+1).padStart(2,'0')}</span><span class="alnm">${esc(a)}${fx?`<small>${fx} no ano</small>`:''}</span><button class="pf ${f?'f':j?'j':'p'}" aria-label="${f?'Falta':j?'Falta justificada':'Presente'}: ${esc(a)}" onclick="togF(${i})">${f?'F':j?'FJ':'P'}</button></div>`}).join('')}</div>
+<div class="tfoot"><button class="btn" onclick="salvarCh()">${feita?'Atualizar chamada':'Salvar chamada'}</button></div>${hist.length?`<button class="btn sec" style="width:100%;margin:-6px 0 16px" onclick="exportarCh()"><i class="i i-down"></i> Exportar chamadas em planilha</button>`:''}
+${hist.length?`<div class="cfg"><h3>Chamadas feitas</h3>${hist.slice(0,30).map(d=>`<div class="hrow" onclick="chData='${d}';chTmp=null;render();window.scrollTo(0,0)"><span>${fmtLong(d)}</span><b class="${CH[d].length?'hf':''}">${(()=>{const a=CH[d].length,b=(FJ[d]||[]).length;return a||b?[a?a+(a>1?' faltas':' falta'):'',b?b+' FJ':''].filter(Boolean).join(' · '):'todos presentes'})()}</b></div>`).join('')}</div>`:''}`}
+function togF(i){const a=alunosDe(tSel)[i];if(chTmp.f.has(a)){chTmp.f.delete(a);chTmp.j.add(a)}else if(chTmp.j.has(a))chTmp.j.delete(a);else chTmp.f.add(a);render()}
+function fjDe(t){return(S.chamFJ&&S.chamFJ[t])||{}}
+function salvarCh(){const al=alunosDe(tSel);const f=al.filter(a=>chTmp.f.has(a)),j=al.filter(a=>chTmp.j.has(a));S.chamadas=Object.assign({},S.chamadas);S.chamadas[tSel]=Object.assign({},S.chamadas[tSel],{[chData]:f});S.chamFJ=Object.assign({},S.chamFJ);S.chamFJ[tSel]=Object.assign({},S.chamFJ[tSel],{[chData]:j});salvar(true);render();toast('Chamada salva: '+f.length+(f.length===1?' falta':' faltas')+(j.length?' e '+j.length+' FJ':''))}
+async function exportarCh(){const t=tSel,al=alunosDe(t),CH=chamadasDe(t),FJ=fjDe(t),ds=Object.keys(CH).sort();if(!ds.length){toast('Nenhuma chamada salva');return}
+  const cab=['Nº','Aluno',...ds.map(d=>fmt(d)),'Presenças','Faltas','FJ','% Presença'];
+  const rows=al.map((a,i)=>{let p=0,f=0,j=0;const c=ds.map(d=>{if((CH[d]||[]).includes(a)){f++;return'F'}if((FJ[d]||[]).includes(a)){j++;return'FJ'}p++;return'P'});return[i+1,a,...c,p,f,j,ds.length?Math.round(100*(p+j)/ds.length)+'%':'']});
+  const tit=[['Chamada · '+t+' · '+(S.prof.escola||'')+' · Prof. '+(S.prof.nome||'')],[]];const nome='Chamada_'+t.replace(/[\\/:*?"<>|\s]+/g,'_')+'_'+TODAY+'.xlsx';
+  try{await carregarXLSX();const ws=XLSX.utils.aoa_to_sheet([...tit,cab,...rows]);ws['!cols']=[{wch:4},{wch:30},...ds.map(()=>({wch:6})),{wch:10},{wch:8},{wch:5},{wch:11}];ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:Math.min(cab.length-1,10)}}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Chamada');
+    const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});await DL.save({filename:nome,data:new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});toast('Planilha baixada')}
+  catch(e){const csv='\ufeff'+[...tit,cab,...rows].map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\r\n');try{await DL.save({filename:nome.replace('.xlsx','.csv'),data:new Blob([csv],{type:'text/csv'})});toast('Planilha baixada (CSV)')}catch(e2){toast('Não foi possível baixar aqui')}}}
 /* Notas */
 function notasDe(t){S.notas=S.notas||{};return S.notas[t]||(S.notas[t]={avs:[],v:{}})}
 function nnum(x){if(x===''||x==null)return null;const v=parseFloat(String(x).replace(',','.'));return isNaN(v)?null:v}
