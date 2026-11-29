@@ -622,7 +622,7 @@ let ART=null; let pubTimer=null;
 const DL={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:'application/octet-stream'});const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download=filename;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);return{status:'saved'}}};
 
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function salvar(publicar){saveLocal();if(publicar)agendarPub();if(S.escola)agendarStatus()}
+function salvar(publicar){saveLocal();syncMarcar();if(publicar)agendarPub();if(S.escola)agendarStatus()}
 function agendarPub(){clearTimeout(pubTimer);pubTimer=setTimeout(publicar,1200)}
 async function publicar(){
   if(!ART)return;
@@ -884,6 +884,74 @@ async function enviarStatus(){if(!ESCOLA||!S.escola)return;try{const db=await fb
   const tu={};for(const t of minhasTurmas()){const al=alunosDe(t);if(!al.length)continue;const N=(S.notas&&S.notas[t])||{avs:[],v:{}},c0=compsTurma(t)[0]||S.prof.disc||'';
     tu[t]={alunos:al,ch:(S.chamadas&&S.chamadas[t])||{},fj:(S.chamFJ&&S.chamFJ[t])||{},av:N.avs.map(a=>({id:a.id,nome:a.nome,bim:a.bim,comp:a.comp||c0})),v:N.v||{}}}
   await db.collection('escolas').doc(S.escola.cod).collection('diario').doc(uid).set({prof:S.escola.prof,nome:S.prof.nome||'',turmas:tu,em:Date.now()})}catch(e){}}
+/* ---------- sincronizar aparelhos (conta Google) ---------- */
+const SYKEY='organizador-aulas-sync';
+let SY=(()=>{try{return JSON.parse(localStorage.getItem(SYKEY))||{}}catch(e){return{}}})(); // {uid,email,em,mod,dirty}
+const DEV=(()=>{try{let d=localStorage.getItem('organizador-aulas-dev');if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem('organizador-aulas-dev',d)}return d}catch(e){return'x'}})();
+let syUser=null,syUnsub=null,syUpT=null,syPend=null,syEsc=null,syEstado='';
+function sySave(){try{localStorage.setItem(SYKEY,JSON.stringify(SY))}catch(e){}}
+function syncMarcar(){if(!SY.uid)return;SY.dirty=true;SY.mod=Date.now();sySave();clearTimeout(syUpT);syUpT=setTimeout(syEnviar,2000)}
+function syErro(e){const c=e&&e.code||'';if(/unauthorized-domain/.test(c))return'Este endereço não está autorizado no Firebase.';if(/network/.test(c))return'Sem internet.';if(/permission/.test(c))return'Sem permissão. Publique as regras novas do Firestore.';return'Não consegui entrar: '+(e&&e.message||c)}
+function ocupado(){const m=document.getElementById('modal'),a=document.activeElement;return(modo==='wizard'&&S.setupDone)||(m&&!m.classList.contains('hidden'))||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
+function rSync(){if(modo==='app'&&view==='config'&&!ocupado())render()}
+async function syZip(o){const s=JSON.stringify(o);try{if(!window.CompressionStream)throw 0;const u=new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return{d:btoa(t),z:1}}catch(e){return{d:s,z:0}}}
+async function syUnzip(x){if(!x.z)return JSON.parse(x.d);const b=Uint8Array.from(atob(x.d),c=>c.charCodeAt(0));return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+async function syEnviar(){if(!SY.uid||!SY.dirty)return;if(!navigator.onLine){syEstado='off';rSync();return}
+  try{const db=await fbDB();const em=Date.now();const z=await syZip(S);
+    if(z.d.length>1000000){syEstado='grande';rSync();return}
+    await db.collection('usuarios').doc(SY.uid).set({d:z.d,z:z.z,em,dev:DEV});
+    if(!(SY.mod>em))SY.dirty=false;SY.em=em;sySave();syEstado='ok'}catch(e){syEstado='erro'}rSync()}
+function syOuvir(){if(syUnsub)syUnsub();syUnsub=null;if(!SY.uid)return;fbDB().then(db=>{syUnsub=db.collection('usuarios').doc(SY.uid).onSnapshot(syChegou,()=>{syEstado='erro';rSync()})}).catch(()=>{})}
+async function syChegou(sn){if(!SY.uid)return;if(!sn.exists){if(S.setupDone){SY.dirty=true;SY.mod=SY.mod||Date.now();syEnviar()}return}
+  const x=sn.data();if(!x||x.dev===DEV||x.em<=(SY.em||0))return; // nada novo de outro aparelho
+  if(SY.dirty&&SY.mod>x.em){syEnviar();return} // o deste aparelho é mais novo
+  syPend=x;await syAplicar()}
+async function syAplicar(forcar){const x=syPend;if(!x)return;if(!forcar&&ocupado()){clearTimeout(syAplicar.t);syAplicar.t=setTimeout(syAplicar,3000);return}
+  syPend=null;let o;try{o=await syUnzip(x)}catch(e){syEstado='erro';rSync();return}if(!o||!o.prof)return;
+  S=o;migrar();saveLocal();SY.em=x.em;SY.dirty=false;sySave();syEstado='ok';
+  if(S.setupDone){modo='app';indexar()}render()}
+async function syLimparAnon(db,uid){if(!S.escola)return;const e=db.collection('escolas').doc(S.escola.cod);try{await e.collection('status').doc(uid).delete();await e.collection('diario').doc(uid).delete()}catch(x){}}
+async function syEntrar(){let db;try{db=await fbDB()}catch(e){toast('Sem conexão com o servidor');return}
+  const a=firebase.auth(),pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});const v=a.currentUser;let r;
+  try{if(v&&v.isAnonymous){try{r=await v.linkWithPopup(pr)}catch(e){if(!/credential-already-in-use|email-already-in-use/.test(e.code||''))throw e;
+        const cr=e.credential||firebase.auth.GoogleAuthProvider.credentialFromError(e);if(!cr)throw e;await syLimparAnon(db,v.uid);r=await a.signInWithCredential(cr)}}
+    else r=await a.signInWithPopup(pr)}
+  catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||'')){sessionStorage.setItem('sy-redir',v&&v.isAnonymous?v.uid:'1');return v&&v.isAnonymous?v.linkWithRedirect(pr):a.signInWithRedirect(pr)}
+    if(!/popup-closed|cancelled-popup/.test(e.code||''))toast(syErro(e));return}
+  await syConectado(r.user)}
+async function syConectado(u){const db=await fbDB();syUser=u;let x=null;
+  try{const sn=await db.collection('usuarios').doc(u.uid).get();x=sn.exists?sn.data():null}catch(e){toast(syErro(e));return}
+  const novoSY={uid:u.uid,email:u.email||'',em:0,dirty:false,mod:0};
+  if(!x){SY=Object.assign(novoSY,{dirty:true,mod:Date.now()});sySave();await syEnviar();syOuvir();render();toast('Conectado. Seus dados agora ficam na sua conta');return}
+  if(!S.setupDone){SY=novoSY;sySave();syPend=x;await syAplicar(true);syOuvir();toast('Dados da sua conta carregados');return}
+  syEsc={x,s:novoSY};syPerguntar()}
+function syPerguntar(){if(!syEsc)return;const x=syEsc.x;
+  abrirSheet(`<h2>Qual versão usar?</h2><p>Sua conta já tem dados salvos de outro aparelho${x.em?' (última mudança em '+new Date(x.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+')':''}, e este aparelho também tem dados.</p><p class="hint">A versão que você não escolher é substituída. Uma cópia deste aparelho fica guardada por segurança.</p>
+<button class="btn" style="width:100%" onclick="syEscolher('conta')">Usar os da conta (outro aparelho)</button>
+<button class="btn sec" style="width:100%;margin-top:8px" onclick="syEscolher('aqui')">Usar os deste aparelho</button>`)}
+async function syEscolher(q){if(!syEsc)return;const{x,s}=syEsc;syEsc=null;try{localStorage.setItem(KEY+'-antes-sync',JSON.stringify(S))}catch(e){}fechar();SY=s;
+  if(q==='conta'){sySave();syPend=x;await syAplicar(true);syOuvir();toast('Dados da conta carregados')}
+  else{SY.dirty=true;SY.mod=Date.now();sySave();await syEnviar();syOuvir();toast('Dados deste aparelho enviados para a conta')}}
+async function syAgora(){if(SY.dirty)await syEnviar();try{const db=await fbDB();await syChegou(await db.collection('usuarios').doc(SY.uid).get());if(syEstado!=='erro'){syEstado='ok';toast('Sincronizado')}rSync()}catch(e){toast(syErro(e))}}
+async function sySair(){if(syUnsub){syUnsub();syUnsub=null}clearTimeout(syUpT);SY={};sySave();syUser=null;syEsc=null;syEstado='';
+  try{await firebase.auth().signOut();await firebase.auth().signInAnonymously()}catch(e){}if(modo==='app'&&view==='config')render()}
+async function syIniciar(){if(!ESCOLA)return;const redir=sessionStorage.getItem('sy-redir');if(!SY.uid&&!redir)return;
+  try{const db=await fbDB();const a=firebase.auth();
+    if(redir){sessionStorage.removeItem('sy-redir');try{const r=await a.getRedirectResult();if(r&&r.user)return syConectado(r.user)}catch(e){
+        const cr=/credential-already-in-use|email-already-in-use/.test(e.code||'')&&(e.credential||firebase.auth.GoogleAuthProvider.credentialFromError(e));
+        if(cr){if(redir!=='1')await syLimparAnon(db,redir);return syConectado((await a.signInWithCredential(cr)).user)}toast(syErro(e));return}}
+    const u=a.currentUser;if(SY.uid&&u&&!u.isAnonymous&&u.uid===SY.uid){syUser=u;syOuvir();if(SY.dirty)syEnviar()}
+    else if(SY.uid){SY={};sySave();rSync()}}catch(e){}}
+window.addEventListener('online',()=>{if(SY.uid&&SY.dirty)syEnviar()});
+function secSync(){if(!ESCOLA)return'';let c;
+  if(SY.uid){const q={ok:'Tudo sincronizado',erro:'Não consegui sincronizar agora. Tento de novo sozinho.',off:'Sem internet. Sincroniza quando voltar.',grande:'Seus dados ficaram grandes demais para sincronizar.'}[syEstado];
+    const ruim=/erro|off|grande/.test(syEstado);
+    c=`<p class="hint">Conectado como <b>${esc(SY.email)}</b>. Entre com a mesma conta no celular e no computador e tudo fica igual nos dois.</p>
+<p class="bkst ${ruim?'alerta':''}"><i class="i ${ruim?'i-warn':'i-check'}"></i> ${q||(SY.dirty?'Enviando mudanças…':'Conectado')}</p>
+<div class="grid2"><button class="btn sec" onclick="syAgora()">Sincronizar agora</button><button class="btn sec" onclick="sySair()">Sair da conta</button></div>`}
+  else if(syEsc)c=`<p class="hint">Falta escolher qual versão dos dados usar.</p><button class="btn" onclick="syPerguntar()">Escolher versão</button>`;
+  else c=`<p class="hint">Entre com sua conta Google para ter os mesmos dados no celular e no computador. Sem entrar, tudo fica salvo só neste aparelho.</p><button class="btn" onclick="syEntrar()">Entrar com Google</button>`;
+  return`<div class="cfg"><h3><i class="i i-salvar"></i> Sincronizar aparelhos</h3>${c}</div>\n`}
 function sairEscola(){abrirSheet(`<h2>Desvincular da escola?</h2><p>Seu horário continua no app, mas não recebe mais as mudanças da gestão e a gestão deixa de ver seus planos pendentes.</p><div class="wnav"><button class="btn sec" onclick="fechar()">Cancelar</button><button class="btn red" onclick="S.escola=null;salvar(true);fechar();render()">Desvincular</button></div>`)}
 function secEscola(){if(!ESCOLA)return'';if(!S.escola)return`<div class="cfg"><h3><i class="i i-escola"></i> Código da escola</h3><p class="hint">Se a gestão da sua escola cadastrou o horário no Organizador, digite o código e seu horário chega pronto.</p><button class="btn" onclick="telaCodigo()">Digitar código da escola</button></div>`;
   return`<div class="cfg"><h3><i class="i i-escola"></i> ${esc(S.escola.nome||'Escola')}</h3><p class="hint">Código <b>${esc(S.escola.cod)}</b>. Seu horário vem da gestão e é atualizado sozinho quando abre o app com internet. A gestão vê só se o plano de cada aula está feito ou pendente.</p><button class="btn sec" onclick="atualizarEscola(true)"><i class="i i-down"></i> Atualizar horário agora</button><button class="link" style="color:var(--red)" onclick="sairEscola()">Desvincular da escola</button></div>`}
@@ -1074,7 +1142,7 @@ function vConfig(){
   const t=temaAtual(),ub=S.cfg&&S.cfg.ultimoBackup,trav=!!S.escola;
   const seg=(v,ic,l)=>`<button type="button" class="sg ${t===v?'on':''}" aria-pressed="${t===v}" onclick="setTema('${v}')"><i class="i ${ic}"></i>${l}</button>`;
   return`<h2>Configurações</h2>
-${secInstalar()}${secEscola()}
+${secInstalar()}${secSync()}${secEscola()}
 <div class="cfg"><h3><i class="i i-lapis"></i> Seu perfil</h3>
 <div class="grid2"><div><label class="f" for="cfNome">Seu nome</label><input id="cfNome" value="${esc(S.prof.nome)}" placeholder="Ex.: Vinicius" ${trav?'disabled':''} onchange="setProf('nome',this.value)"></div>
 <div><label class="f" for="cfEsc">Escola</label><input id="cfEsc" value="${esc(S.prof.escola)}" placeholder="Nome da escola" ${trav?'disabled':''} onchange="setProf('escola',this.value)"></div></div>
@@ -1115,7 +1183,7 @@ function colarBackup(){abrirSheet(`<h2>Colar backup</h2><p class="hint">Cole aqu
 function aplicarBackup(){if(!bkPend)return;S=bkPend;bkPend=null;migrar();S.setupDone=true;modo='app';resetNav();view='inicio';fechar();salvar(true);render();toast('Backup importado')}
 async function copiarCSV(){try{await navigator.clipboard.writeText(gerarCSV().slice(1));toast('Planilha copiada — cole no Excel/Sheets')}catch(e){toast('Não foi possível copiar')}}
 function confirmarReset(){abrirSheet(`<h2>Apagar tudo?</h2><p>Isso apaga a configuração e todos os assuntos cadastrados. Não dá para desfazer.</p><div class="wnav"><button class="btn sec" onclick="fechar()">Cancelar</button><button class="btn red" onclick="resetar()">Apagar</button></div>`)}
-function resetar(){S=novo();pulouCodigo=false;try{localStorage.removeItem(KEY);sessionStorage.removeItem(UIKEY)}catch(e){}modo='wizard';step=0;fechar();document.getElementById('tb').style.display='none';salvar(true);render()}
+function resetar(){if(SY.uid)sySair();S=novo();pulouCodigo=false;try{localStorage.removeItem(KEY);sessionStorage.removeItem(UIKEY)}catch(e){}modo='wizard';step=0;fechar();document.getElementById('tb').style.display='none';salvar(true);render()}
 
 /* ---------- modal da aula ---------- */
 let gT=null;
@@ -1360,6 +1428,7 @@ function secInstalar(){if(!PWA)return'';
   return'<div class="cfg"><h3><i class="i i-down"></i> Instalar o app</h3>'+c+'</div>\n'}
 function render(){aplicarTema();if(modo==='wizard'){document.getElementById('tb').style.display='none';document.body.classList.remove('temnav','blocos');document.getElementById('voltar').style.display='none';renderWizard()}else renderApp()}
 render();
+syIniciar();
 if(ESCOLA&&S.escola)setTimeout(()=>atualizarEscola(false),1500);
 // ao voltar para o app (estava em segundo plano), confere se a gestão mudou o horário
 let ultSync=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ESCOLA&&S.escola&&Date.now()-ultSync>60000){ultSync=Date.now();atualizarEscola(false)}});
