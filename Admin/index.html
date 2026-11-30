@@ -505,6 +505,7 @@ ${P.map(p=>{const A=E.aulas.filter(a=>a.p===p.id),m=M[p.id];let pe=0;if(m)dias.f
 function vEscola(){const ad=GD.admins||[];
   return`<div class="cfg"><h3><i class="i i-escola"></i> Código da escola</h3><div class="gcod">${COD}</div><p class="hint">Os professores abrem o app, vão em <b>Ajustes › Código da escola</b> (ou no começo do cadastro) e digitam esse código.</p><button class="btn sec" onclick="copiarConvite()"><i class="i i-copy"></i> Copiar convite para os professores</button></div>
 <div class="cfg"><h3><i class="i i-up"></i> Horário da escola</h3><p class="hint">${(E.aulas||[]).length?`${E.profs.length} professores · ${E.aulas.length} aulas por semana · ${(E.slots||[]).length} horários.`:'Nenhum horário importado ainda.'} Ao importar de novo, o horário de todos é substituído e os professores recebem a mudança quando abrirem o app.</p>
+${(E.aulas||[]).length?'<button class="btn" onclick="baixarHorarioG()"><i class="i i-down"></i> Baixar horário da escola (planilha)</button>':''}
 <button class="btn sec" onclick="baixarModeloG()"><i class="i i-down"></i> Baixar planilha modelo</button>
 <label class="btn" style="text-align:center;display:block"><i class="i i-up"></i> Importar planilha<input type="file" accept=".csv,.xlsx,.xls,.ods,text/csv" style="display:none" onchange="lerPlanilhaG(this.files[0]);this.value=''"></label></div>
 <div class="cfg"><h3><i class="i i-cal"></i> Ano letivo</h3><div class="row"><input type="date" id="ai" value="${E.ano&&E.ano.ini||''}"><input type="date" id="af" value="${E.ano&&E.ano.fim||''}"></div><button class="btn sec" onclick="salvarAno()">Salvar ano letivo</button></div>
@@ -525,6 +526,18 @@ function addAdmin(){const m=document.getElementById('nadm').value.trim().toLower
 function rmAdmin(m){if(confirm('Tirar o acesso de '+m+'?'))setAdmins(GD.admins.filter(x=>x!==m))}
 
 /* importar */
+
+// planilha com o horário-base atual: aba 1 no formato da importação (dá para editar e importar de novo), aba 2 em grade
+function baixarHorarioG(){const A=(E.aulas||[]).slice(),sl=(E.slots||[]).slice().sort((a,b)=>a.ini<b.ini?-1:1),fimDe=i=>(sl.find(s=>s.ini===i)||{}).fim||'';
+  A.sort((a,b)=>a.d-b.d||(a.i<b.i?-1:a.i>b.i?1:0)||String(a.t).localeCompare(b.t,'pt',{numeric:true}));
+  const L=[['Professor','Dia','Início','Fim','Turma','Disciplina']].concat(A.map(a=>[a.p?nomeP(a.p):'',DIAS[a.d],a.i,fimDe(a.i),a.t,a.c||'']));
+  const G=[['Horário','Segunda','Terça','Quarta','Quinta','Sexta']].concat(sl.map((s,n)=>[(n+1)+'º horário '+s.ini+'–'+s.fim].concat([1,2,3,4,5].map(d=>A.filter(a=>a.d===d&&a.i===s.ini).map(a=>a.t+' · '+(a.p?nomeP(a.p)+' · ':'')+(a.c||'')).join('\n')))));
+  const nome='horario-'+String(E.nome||COD).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'-').replace(/^-|-$/g,'').toLowerCase();
+  toast('Gerando a planilha…');
+  carregarXLSX().then(()=>{const wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(L),w2=XLSX.utils.aoa_to_sheet(G);
+    w1['!cols']=[{wch:28},{wch:10},{wch:8},{wch:8},{wch:14},{wch:22}];w2['!cols']=[{wch:22}].concat([1,2,3,4,5].map(()=>({wch:34})));
+    XLSX.utils.book_append_sheet(wb,w1,'Horário');XLSX.utils.book_append_sheet(wb,w2,'Grade');XLSX.writeFile(wb,nome+'.xlsx')})
+  .catch(()=>{const t='﻿'+L.map(r=>r.map(v=>/[;"\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v).join(';')).join('\r\n');const u=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=nome+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)})}
 function baixarModeloG(){const L=[['Professor','Dia','Início','Fim','Turma','Disciplina'],['Professor A','Segunda','07:20','08:05','6º A','Ciências'],['Professor A','Segunda','08:05','08:50','7º B','Ciências'],['Professor B','Segunda','07:20','08:05','7º B','Matemática'],['Professor B','Terça','09:55','10:40','1ª Série A','Matemática']];
   const t='﻿'+L.map(r=>r.join(';')).join('\r\n');const u=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='modelo-horario-escola.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
 function lerPlanilhaG(f){if(!f)return;const ext=(f.name.split('.').pop()||'').toLowerCase();
