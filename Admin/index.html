@@ -278,6 +278,20 @@ main.gm{max-width:1280px!important;margin:0 auto!important;padding:16px 14px 60p
 .tgt .nb{color:var(--red);font-weight:700}
 .tgt .na{color:#b7791f}
 .bdg{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:var(--red);padding:2px 7px;border-radius:999px;vertical-align:1px}
+
+/* ===== editar horário ===== */
+.ged{cursor:pointer}.gtab td.ged:hover{background:var(--sf2)}
+.gx{box-shadow:inset 3px 0 0 #e1a100;background:rgba(225,161,0,.08)}
+.gxl{display:inline-block;padding:1px 8px;border-radius:999px;background:rgba(225,161,0,.15);box-shadow:inset 3px 0 0 #e1a100;font-size:12px}
+.glivre{display:block;color:var(--mu);font-size:13px;padding:6px 2px;opacity:.7}
+.ga.gev{border-left-style:dashed;border-left-color:#e1a100;background:rgba(225,161,0,.12)}
+.hrow{display:grid;grid-template-columns:1fr 1.4fr 1fr auto;gap:6px;align-items:center;margin:6px 0}
+.hrow small{grid-column:1/-1;margin-top:-2px}
+.hrow.hsub select,.hrow.hsub input{opacity:.45;text-decoration:line-through}
+.hchk{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0;cursor:pointer}
+.hchk input{width:auto;margin:0}
+.htur{display:flex;flex-wrap:wrap;gap:4px 14px}
+@media(max-width:560px){.hrow{grid-template-columns:1fr 1fr auto}.hrow input{grid-column:1/3}}
 </style>
 </head>
 <body>
@@ -428,23 +442,65 @@ ${al.map(a=>{const al2=a.pres!=null&&a.pres<LIM_PRES;return`<tr class="${al2?'al
 function semHorario(){return`<div class="gcard"><h3>Ainda não há horário</h3><p class="hint">Importe a planilha com o horário da escola para começar.</p><button class="btn" onclick="aba='escola';render()"><i class="i i-up"></i> Importar horário</button></div>`}
 function vSemana(){if(!(E.aulas||[]).length)return semHorario();const M=statusProf();const dias=[1,2,3,4,5].map(d=>({d,data:iso(addD(ws,d-1))}));
   const slots=[...(E.slots||[])].sort((a,b)=>a.ini<b.ini?-1:1);const P=[...E.profs].sort((a,b)=>a.nome.localeCompare(b.nome));
-  let tot=0,ok=0,pe=0,off=0;dias.forEach(x=>{if(diaEsc(x.data)||foraAno(x.data))return;E.aulas.forEach(a=>{if(a.d!==x.d||!a.p||(filtroP&&a.p!==filtroP))return;tot++;const s=stAula(a,x.data,M);s==='ok'?ok++:s==='pend'?pe++:off++})});
-  const cel=(x,s)=>{const L=E.aulas.filter(a=>a.d===x.d&&a.i===s.ini).sort((a,b)=>a.t.localeCompare(b.t,'pt',{numeric:true}));
+  let tot=0,ok=0,pe=0,off=0;dias.forEach(x=>{if(diaEsc(x.data)||foraAno(x.data))return;slots.forEach(s=>celula(x.d,x.data,s.ini).forEach(a=>{if(!a.p||(filtroP&&a.p!==filtroP))return;tot++;const s=stAula(a,x.data,M);s==='ok'?ok++:s==='pend'?pe++:off++}))});
+  const cel=(x,s)=>{const L=celula(x.d,x.data,s.ini).sort((a,b)=>a.t.localeCompare(b.t,'pt',{numeric:true}));
     if(L.length&&L.every(a=>!a.p)&&new Set(L.map(a=>a.c)).size===1)return`<div class="gall">${esc((L[0].c||'').toUpperCase())}</div>`;
-    const fa=foraAno(x.data);return L.map(a=>{const st=fa||!a.p?'':stAula(a,x.data,M);const on=filtroP&&a.p===filtroP,dim=filtroP&&!on;return`<div class="ga ${dim?'dim':''} ${on?'on':''}" style="--c:${corT(a.t)}" title="${a.p?esc(nomeP(a.p)):''}"><span class="gt">${esc(a.t)}</span>${a.p?`<span class="gp">${esc(curto(nomeP(a.p)))}</span>`:''}${st?`<i class="gs gs-${st}" title="${st==='ok'?'Plano feito':st==='pend'?'Plano pendente':'Professor ainda não entrou no app'}"></i>`:''}<small>${esc(a.c||'')}</small></div>`}).join('')};
+    const fa=foraAno(x.data);return L.map(a=>{const st=fa||!a.p?'':stAula(a,x.data,M);if(!a.p)return`<div class="ga gev"><span class="gt">${esc(a.t)}</span><small>${esc(a.c||'Evento')}</small></div>`;const on=filtroP&&a.p===filtroP,dim=filtroP&&!on;return`<div class="ga ${dim?'dim':''} ${on?'on':''}" style="--c:${corT(a.t)}" title="${a.p?esc(nomeP(a.p)):''}"><span class="gt">${esc(a.t)}</span>${a.p?`<span class="gp">${esc(curto(nomeP(a.p)))}</span>`:''}${st?`<i class="gs gs-${st}" title="${st==='ok'?'Plano feito':st==='pend'?'Plano pendente':'Professor ainda não entrou no app'}"></i>`:''}<small>${esc(a.c||'')}</small></div>`}).join('')};
   const fim=addD(ws,4);
   return`<div class="gbar"><div class="gnav"><button class="btn sec sm" onclick="ws=addD(ws,-7);render()" aria-label="Semana anterior">‹</button><b>${fmt(iso(ws))} a ${fmtA(iso(fim))}</b><button class="btn sec sm" onclick="ws=addD(ws,7);render()" aria-label="Próxima semana">›</button><button class="link" onclick="semanaInicial();render()">Hoje</button></div>
 <select onchange="filtroP=this.value;render()" style="max-width:280px"><option value="">Todos os professores</option>${P.map(p=>`<option value="${p.id}" ${filtroP===p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select></div>
 ${dias.some(x=>foraAno(x.data))?`<div class="box" style="margin:0 0 10px"><i class="i i-cal"></i> ${dias.every(x=>foraAno(x.data))?'Esta semana está':'Parte desta semana está'} fora do ano letivo (${fmtA(E.ano.ini)} a ${fmtA(E.ano.fim)}). Mostrando o horário-padrão, sem pendências.</div>`:''}<div class="gres"><span><b>${tot}</b> aulas${filtroP?' de '+esc(nomeP(filtroP)):''}</span><span><i class="gs gs-ok"></i> <b>${ok}</b> com plano</span><span><i class="gs gs-pend"></i> <b>${pe}</b> pendentes</span><span><i class="gs gs-off"></i> <b>${off}</b> sem app</span></div>
 <div class="gwrap gdesk"><table class="gtab"><tr><th></th>${dias.map(x=>`<th class="${x.data===TODAY?'hj':''}">${DIAS[x.d]}<br><small>${fmt(x.data)}</small></th>`).join('')}</tr>
-${slots.map((s,n)=>`<tr><td class="gh"><small>${n+1}º horário</small><br><b>${s.ini}</b><br><small>${s.fim}</small></td>${dias.map(x=>{const f=diaEsc(x.data);return f?`<td class="gf">${s===slots[0]?esc(f):''}</td>`:`<td>${cel(x,s)}</td>`}).join('')}</tr>`).join('')}</table></div>
+${slots.map((s,n)=>`<tr><td class="gh"><small>${n+1}º horário</small><br><b>${s.ini}</b><br><small>${s.fim}</small></td>${dias.map(x=>{const f=diaEsc(x.data);return f?`<td class="gf">${s===slots[0]?esc(f):''}</td>`:`<td class="ged ${E.exc&&E.exc[x.data+'|'+s.ini]?'gx':''}" onclick="editarH(${x.d},'${x.data}','${s.ini}')" title="Editar este horário">${cel(x,s)||'<span class="glivre">+</span>'}</td>`}).join('')}</tr>`).join('')}</table></div>
 <div class="gmob"><div class="tabs">${dias.map(x=>`<button class="tab ${diaM===x.d?'on':''}" onclick="diaM=${x.d};render()">${DC[x.d]}<br><small>${fmt(x.data)}</small></button>`).join('')}</div>
-${(()=>{const x=dias[diaM-1],f=diaEsc(x.data);if(f)return`<div class="box" style="text-align:center"><i class="i i-festa"></i> ${esc(f)}</div>`;return slots.map((s,n)=>{const c=cel(x,s);return c?`<div class="gmrow"><div class="gh"><small>${n+1}º horário</small><b>${s.ini}</b><small>${s.fim}</small></div><div class="gml">${c}</div></div>`:''}).join('')})()}</div>
-<p class="hint" style="margin-top:10px"><i class="gs gs-ok"></i> plano feito · <i class="gs gs-pend"></i> plano pendente · <i class="gs gs-off"></i> professor ainda não entrou no app com o código</p>`}
+${(()=>{const x=dias[diaM-1],f=diaEsc(x.data);if(f)return`<div class="box" style="text-align:center"><i class="i i-festa"></i> ${esc(f)}</div>`;return slots.map((s,n)=>{const c=cel(x,s);return`<div class="gmrow ged ${E.exc&&E.exc[x.data+'|'+s.ini]?'gx':''}" onclick="editarH(${x.d},'${x.data}','${s.ini}')"><div class="gh"><small>${n+1}º horário</small><b>${s.ini}</b><small>${s.fim}</small></div><div class="gml">${c||'<span class="glivre">Livre · toque para adicionar</span>'}</div></div>`}).join('')})()}</div>
+<p class="hint" style="margin-top:10px">Toque num horário para trocar aulas ou colocar um evento. <span class="gxl">Alterado só neste dia</span></p><p class="hint" style="margin-top:6px"><i class="gs gs-ok"></i> plano feito · <i class="gs gs-pend"></i> plano pendente · <i class="gs gs-off"></i> professor ainda não entrou no app com o código</p>`}
+
+/* ---------- editar horário (só num dia ou toda semana) ---------- */
+const natS=(a,b)=>a.localeCompare(b,'pt',{numeric:true});
+function celula(d,data,ini){const k=data+'|'+ini;if(E.exc&&E.exc[k])return E.exc[k].map(r=>Object.assign({},r,{d,i:ini}));return(E.aulas||[]).filter(a=>a.d===d&&a.i===ini)}
+function turmasEsc(){return[...new Set((E.aulas||[]).filter(a=>a.p).map(a=>a.t))].sort(natS)}
+let edH=null;
+function editarH(d,data,ini){const L=celula(d,data,ini),TS=turmasEsc(),evs=L.filter(a=>!a.p);
+  const ets=new Set();evs.forEach(a=>{if(TS.includes(a.t))ets.add(a.t);else TS.forEach(t=>ets.add(t))});
+  edH={d,data,ini,rows:L.filter(a=>a.p).map(a=>({t:a.t,p:a.p,c:a.c||''})),ev:{on:evs.length>0,nome:evs[0]?evs[0].c||'':'',ts:evs.length?ets:new Set(TS)},vale:'dia',err:''};telaH()}
+function telaH(){const x=edH;if(!x)return;const TS=turmasEsc(),P=[...E.profs].sort((a,b)=>natS(a.nome,b.nome));const sl=(E.slots||[]).slice().sort((a,b)=>a.ini<b.ini?-1:1),n=sl.findIndex(s=>s.ini===x.ini)+1,fim=(sl[n-1]||{}).fim||'';
+  const temExc=!!(E.exc&&E.exc[x.data+'|'+x.ini]);const sub=t=>x.ev.on&&x.ev.ts.has(t);
+  const opT=v=>TS.map(t=>`<option ${t===v?'selected':''}>${esc(t)}</option>`).join('');
+  const opP=v=>'<option value="">Professor…</option>'+P.map(p=>`<option value="${p.id}" ${p.id===v?'selected':''}>${esc(p.nome)}</option>`).join('');
+  abrirSheet(`<h2>${DIAS[x.d]}, ${fmt(x.data)} · ${n}º horário</h2><p class="hint">${x.ini}${fim?'–'+fim:''}${temExc?' · já alterado só neste dia':''}</p>
+${x.err?`<p class="err" style="margin-top:8px">${esc(x.err)}</p>`:''}
+<label class="f">Aulas neste horário</label>
+${x.rows.map((r,i)=>`<div class="hrow ${sub(r.t)?'hsub':''}"><select onchange="edH.rows[${i}].t=this.value;telaH()">${r.t&&!TS.includes(r.t)?`<option selected>${esc(r.t)}</option>`:''}${opT(r.t)}</select><select onchange="edH.rows[${i}].p=this.value">${opP(r.p)}</select><input value="${esc(r.c)}" placeholder="Matéria" oninput="edH.rows[${i}].c=this.value"><button class="x" aria-label="Tirar aula" onclick="edH.rows.splice(${i},1);telaH()">×</button>${sub(r.t)?'<small class="hint">substituída pelo evento</small>':''}</div>`).join('')||'<p class="hint">Nenhuma aula neste horário.</p>'}
+<button class="btn sec sm" style="margin-top:6px" onclick="edH.rows.push({t:'${jsqA(TS[0]||'')}',p:'',c:''});telaH()">+ Adicionar aula</button>
+<label class="hchk" style="margin-top:16px"><input type="checkbox" ${x.ev.on?'checked':''} onchange="edH.ev.on=this.checked;telaH()"> <b>Este horário tem um evento</b></label>
+${x.ev.on?`<input list="evsug" value="${esc(x.ev.nome)}" placeholder="Ex.: Prova semanal" oninput="edH.ev.nome=this.value" style="margin-top:6px">
+<datalist id="evsug">${['Prova semanal','Simulado','Reunião','Palestra','Culminância','Conselho de classe','Aula de campo','Eletiva'].map(v=>`<option>${v}</option>`).join('')}</datalist>
+<p class="hint" style="margin-top:8px">Turmas no evento <button class="link" onclick="edH.ev.ts=new Set(turmasEsc());telaH()">todas</button> · <button class="link" onclick="edH.ev.ts=new Set();telaH()">nenhuma</button></p>
+<div class="htur">${TS.map(t=>`<label class="hchk"><input type="checkbox" ${x.ev.ts.has(t)?'checked':''} onchange="this.checked?edH.ev.ts.add('${jsqA(t)}'):edH.ev.ts.delete('${jsqA(t)}');telaH()"> ${esc(t)}</label>`).join('')}</div>`:''}
+<label class="f" style="margin-top:16px">Vale para</label>
+<label class="hchk"><input type="radio" name="hv" ${x.vale==='dia'?'checked':''} onchange="edH.vale='dia'"> Só em ${fmtA(x.data)}</label>
+<label class="hchk"><input type="radio" name="hv" ${x.vale==='sem'?'checked':''} onchange="edH.vale='sem'"> Toda ${DIAS[x.d].toLowerCase()}${x.d>=2&&x.d<=6?'-feira':''} (muda o horário-base)</label>
+<div class="wnav" style="margin-top:16px"><button class="btn sec" onclick="fechar()">Cancelar</button><button class="btn" onclick="salvarH()">Salvar</button></div>
+${temExc?`<button class="link" style="width:100%;margin-top:10px" onclick="desfazerH()">Voltar ao horário-base neste dia</button>`:''}`)}
+function jsqA(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+async function salvarH(){const x=edH;if(!x)return;const nome=(x.ev.nome||'').trim();x.err='';
+  if(x.rows.some(r=>!r.p))x.err='Escolha o professor de cada aula (ou tire a aula com ×).';
+  else if(x.ev.on&&!nome)x.err='Dê um nome ao evento.';
+  else if(x.ev.on&&!x.ev.ts.size)x.err='Marque pelo menos uma turma no evento.';
+  let rows=x.rows.map(r=>({p:r.p,t:r.t,c:(r.c||'').trim()}));if(x.ev.on)rows=rows.filter(r=>!x.ev.ts.has(r.t)).concat([...x.ev.ts].sort(natS).map(t=>({p:'',t,c:nome})));
+  if(!x.err){const vp={},vt={};for(const r of rows){if(r.p&&vp[r.p]){x.err=nomeP(r.p)+' está em duas aulas no mesmo horário.';break}vp[r.p]=1;if(vt[r.t]){x.err='A turma '+r.t+' está em duas aulas no mesmo horário.';break}vt[r.t]=1}}
+  if(x.err)return telaH();
+  const k=x.data+'|'+x.ini;E.exc=E.exc||{};
+  if(x.vale==='dia')E.exc[k]=rows;
+  else{E.aulas=(E.aulas||[]).filter(a=>!(a.d===x.d&&a.i===x.ini)).concat(rows.map(r=>({p:r.p,d:x.d,i:x.ini,t:r.t,c:r.c})));delete E.exc[k]}
+  const lim=iso(addD(new Date(),-120));for(const kk in E.exc)if(kk.slice(0,10)<lim)delete E.exc[kk];
+  edH=null;fechar();await salvarE(x.vale==='dia'?'Horário de '+fmt(x.data)+' alterado':'Horário-base alterado')}
+async function desfazerH(){const x=edH;if(!x||!E.exc)return;delete E.exc[x.data+'|'+x.ini];edH=null;fechar();await salvarE('Voltou ao horário-base')}
 function vProfs(){if(!(E.aulas||[]).length)return semHorario();const M=statusProf();const P=[...E.profs].sort((a,b)=>a.nome.localeCompare(b.nome));
   const dias=[1,2,3,4,5].map(d=>({d,data:iso(addD(ws,d-1))})).filter(x=>!diaEsc(x.data)&&!foraAno(x.data));
   return`<p class="hint">Semana de ${fmt(iso(ws))} a ${fmtA(iso(addD(ws,4)))}. Toque num professor para destacar no horário.</p><div class="gwrap"><table><tr><th style="text-align:left">Professor</th><th>Aulas/sem.</th><th>No app</th><th>Pendentes na semana</th></tr>
-${P.map(p=>{const A=E.aulas.filter(a=>a.p===p.id),m=M[p.id];let pe=0;if(m)dias.forEach(x=>A.forEach(a=>{if(a.d===x.d&&!m.planos.has(x.data+'|'+a.i))pe++}));
+${P.map(p=>{const A=E.aulas.filter(a=>a.p===p.id),m=M[p.id];let pe=0;if(m)dias.forEach(x=>(E.slots||[]).forEach(s=>celula(x.d,x.data,s.ini).forEach(a=>{if(a.p===p.id&&!m.planos.has(x.data+'|'+a.i))pe++})));
   return`<tr class="clk" onclick="filtroP='${p.id}';aba='semana';render()"><td style="text-align:left"><b>${esc(p.nome)}</b><br><small class="hint">${esc([...new Set(A.map(a=>a.t))].sort((a,b)=>a.localeCompare(b,'pt',{numeric:true})).join(', '))}</small></td><td>${A.length}</td><td>${m?'<span style="color:var(--g);font-weight:700">Sim</span>':'<span class="hint">Não</span>'}</td><td>${m?(pe?`<b style="color:var(--red)">${pe}</b>`:'<span style="color:var(--g);font-weight:700">0</span>'):'—'}</td></tr>`}).join('')}</table></div>`}
 function vEscola(){const ad=GD.admins||[];
   return`<div class="cfg"><h3><i class="i i-escola"></i> Código da escola</h3><div class="gcod">${COD}</div><p class="hint">Os professores abrem o app, vão em <b>Ajustes › Código da escola</b> (ou no começo do cadastro) e digitam esse código.</p><button class="btn sec" onclick="copiarConvite()"><i class="i i-copy"></i> Copiar convite para os professores</button></div>
