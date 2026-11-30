@@ -579,6 +579,23 @@ html[data-t=dark] .pf.j{background:#3a2f12;color:#f5cf7a;border-color:#5c4a1c}
 html[data-t=dark] .chp{background:#18352a;color:#9fdcbc}html[data-t=dark] .chf,html[data-t=dark] .nota.baixa{background:#3a2016;color:#ffb38f}
 html[data-t=dark] .pf.p{background:#18352a;color:#9fdcbc;border-color:#2b5a45}html[data-t=dark] .tab2,html[data-t=dark] .cht,html[data-t=dark] .nota{border-color:var(--bd)}
 html[data-t=dark] .tcard{background:#0E5A66}
+
+/* ===== Turmas: cards empilhados (carteira), cada turma uma cor ===== */
+.tcs.pilha{display:block;max-width:620px;padding-bottom:6px}
+html .tcs.pilha .tcard{background:var(--tc);color:var(--tf);gap:0;padding:18px 20px 20px;height:168px;box-sizing:border-box;overflow:hidden;position:relative;cursor:pointer;box-shadow:0 -4px 14px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.18);transition:margin-top .35s ease,transform .3s,box-shadow .3s}
+.pilha .tcard+.tcard{margin-top:-114px}
+.pilha .tcard.on+.tcard{margin-top:12px}
+.pilha .tcard.on{cursor:default;transform:translateY(-4px);box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.18)}
+.tch{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-width:0}
+.pilha .tnome{font-size:24px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pilha .tlab{text-align:right;opacity:.8;font-size:11px;white-space:nowrap}
+.tcb>div{display:flex;flex-direction:column;gap:14px;padding-top:10px}
+.pilha .tc2{flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
+.pilha .tsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pilha .tsala{background:rgba(0,0,0,.12)}
+.pilha .tb1{background:#fff;color:var(--tk)}
+.pilha .tb2{color:var(--tf);border-color:currentColor;opacity:.85}
+@media(prefers-reduced-motion:reduce){.pilha .tcard{transition:none}}
 </style>
 </head>
 <body>
@@ -1024,9 +1041,14 @@ function diaCurto(d){if(d===TODAY)return'Hoje';if(d===iso(addD(pd(TODAY),1)))ret
 function abrirTurma(t,a){tSel=t;tAba=a||'chamada';chData='';chTmp=null;avSel='';novaAv=false;saveT();try{history.pushState({bloco:'turma'},'')}catch(e){}view='turma';saveUI();render();window.scrollTo(0,0)}
 function vTurmas(){const ts=minhasTurmas();
   if(!ts.length)return`<h2 class="pt">Turmas</h2><p class="hint">Você ainda não tem turmas. Cadastre em Configurações.</p>`;
-  return`<h2 class="pt">Turmas</h2><p class="hint" style="margin-top:-6px">Chamada e notas de cada turma.</p><div class="tcs">${ts.map(t=>{const p=proxDaTurma(t),n=alunosDe(t).length,cs=compsTurma(t);
+  if(!ts.includes(tAb))tAb=ts[0];
+  return`<h2 class="pt">Turmas</h2><p class="hint" style="margin-top:-6px">Toque numa turma para abrir.</p><div class="tcs pilha">${ts.map(t=>{const p=proxDaTurma(t),n=alunosDe(t).length,cs=compsTurma(t),[bg,fg,bt]=corCard(t);
   const lab=p?(p.agora?'Agora':diaCurto(p.d))+' · '+p.ini+'–'+p.fim:'Sem aulas próximas';
-  return`<div class="tcard"><div class="tc1"><span class="tlab">${lab}</span>${p?`<span class="tsala">${hn(p.slot)}</span>`:''}</div><div class="tc2"><span class="tnome">${esc(t)}</span><span class="tsub">${esc((p&&p.comp)||cs[0]||S.prof.disc||'')}${n?' · '+n+' alunos':' · sem lista de alunos'}</span></div><div class="tc3"><button class="tb1" onclick="abrirTurma('${jsq(t)}','${n?'chamada':'alunos'}')">${n?'Fazer chamada':'Adicionar alunos'}</button><button class="tb2" onclick="abrirTurma('${jsq(t)}','notas')">Notas</button></div></div>`}).join('')}</div>`}
+  return`<div class="tcard ${t===tAb?'on':''}" data-t="${esc(t)}" style="--tc:${bg};--tf:${fg};--tk:${bt}" onclick="abrirCard(this)"><div class="tch"><span class="tnome">${esc(t)}</span><span class="tlab">${lab}</span></div><div class="tcb"><div><div class="tc2"><span class="tsub">${esc((p&&p.comp)||cs[0]||S.prof.disc||'')}${n?' · '+n+' alunos':' · sem lista de alunos'}</span>${p?`<span class="tsala">${hn(p.slot)}</span>`:''}</div><div class="tc3"><button class="tb1" onclick="abrirTurma('${jsq(t)}','${n?'chamada':'alunos'}')">${n?'Fazer chamada':'Adicionar alunos'}</button><button class="tb2" onclick="abrirTurma('${jsq(t)}','notas')">Notas</button></div></div></div></div>`}).join('')}</div>`}
+const CORES_T=[['#8E5252','#fff','#8E5252'],['#8BD3E2','#0f3640','#0f3640'],['#D6DA8A','#2f3310','#2f3310'],['#CC8FD6','#3a1742','#3a1742'],['#F2A97E','#4a220b','#4a220b'],['#3F7F6E','#fff','#3F7F6E'],['#F0CF6B','#43350a','#43350a'],['#4F6FB8','#fff','#4F6FB8']];
+const corCard=t=>CORES_T[Math.max(0,S.turmas.indexOf(t))%CORES_T.length];
+let tAb='';
+function abrirCard(el){if(el.classList.contains('on'))return;el.parentNode.querySelectorAll('.tcard.on').forEach(c=>c.classList.remove('on'));el.classList.add('on');tAb=el.dataset.t;setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'nearest'}),380)}
 function jsq(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;')}
 function vTurma(){const t=tSel;if(!t||!S.turmas.includes(t)){view='turmas';return vTurmas()}
   const n=alunosDe(t).length;if(!n&&tAba!=='alunos')tAba='alunos';
