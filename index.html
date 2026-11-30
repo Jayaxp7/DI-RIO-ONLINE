@@ -600,6 +600,14 @@ html .tcs.pilha .tcard{background:var(--tc);color:var(--tf);gap:0;padding:18px 2
 /* ===== evento da escola no horário ===== */
 .card.evc{cursor:default;border-left-color:#e1a100;background:linear-gradient(90deg,rgba(225,161,0,.14),transparent 70%)}
 .evn{font-weight:700;font-size:12px;line-height:1.25;margin-top:6px;overflow-wrap:break-word;hyphens:auto;min-width:0}.evn .i{display:none}
+
+/* evento na grade semanal: não vazar para a coluna ao lado */
+.wkg .gc{min-width:0}
+.wkg .card{min-width:0;max-width:100%;overflow:hidden}
+.card.evc .ct{flex-wrap:wrap;min-width:0}
+.card.evc .chip{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wkg .card.evc .num{display:none}
+@media(max-width:700px){.wkg .evn{font-size:11px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}}
 </style>
 </head>
 <body>
