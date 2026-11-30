@@ -1141,7 +1141,7 @@ function vSemana(){
   let h=`<div class="nav"><button onclick="mvW(-7)">‹</button><b>${fmt(iso(weekStart))} a ${fmt(iso(addD(weekStart,5)))}</b><button onclick="mvW(7)">›</button></div><div style="display:flex;justify-content:space-between;align-items:center"><button class="link" onclick="resetNav();saveUI();render()">Ir para hoje</button>${GDOCS?'<button class="link" onclick="gDocsSemana()"><i class="i i-doc"></i> Planos da semana no Google Docs</button>':DL?'<button class="link" onclick="baixarSemana()"><i class="i i-down"></i> Planos da semana (.docx)</button>':''}</div>`;
   const dias=[];for(let i=0;i<6;i++){const d=iso(addD(weekStart,i));const inf=diaInfo(d);if(i===5&&inf.tipo!=='extra')continue;dias.push([d,inf])}
   h+='<div class="wk">'+dias.map(([d,inf])=>diaBloco(d,inf)).join('')+'</div>';
-  const usados=S.slots.filter(s=>dias.some(([,inf])=>inf.aulas.some(a=>a.slot.id===s.id)));
+  const usados=S.slots.slice(); // mostra todos os horários, mesmo os vagos na semana
   let g=`<div class="wkg" style="--nd:${dias.length};grid-template-columns:64px repeat(${dias.length},minmax(0,1fr))"><div></div>`;
   dias.forEach(([d,inf],c)=>{g+=`<div class="gh ${d===TODAY?'today':''}" style="grid-column:${c+2}"><b>${DIAS[pd(d).getDay()]}</b><small>${fmt(d)}${d===TODAY?' · hoje':''}</small>${badge(inf)}</div>`});
   usados.forEach((s,r)=>{const row=r+2;g+=`<div class="gt" style="grid-row:${row}"><small class="gn">${S.slots.indexOf(s)+1}º<span> horário</span></small><b>${s.ini}</b><small>${s.fim}</small></div>`;
