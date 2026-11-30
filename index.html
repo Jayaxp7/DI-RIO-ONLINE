@@ -596,6 +596,10 @@ html .tcs.pilha .tcard{background:var(--tc);color:var(--tf);gap:0;padding:18px 2
 .pilha .tb1{background:#fff;color:var(--tk)}
 .pilha .tb2{color:var(--tf);border-color:currentColor;opacity:.85}
 @media(prefers-reduced-motion:reduce){.pilha .tcard{transition:none}}
+
+/* ===== evento da escola no horário ===== */
+.card.evc{cursor:default;border-left-color:#e1a100;background:linear-gradient(90deg,rgba(225,161,0,.14),transparent 70%)}
+.evn{font-weight:700;font-size:12px;line-height:1.25;margin-top:6px;overflow-wrap:break-word;hyphens:auto;min-width:0}.evn .i{display:none}
 </style>
 </head>
 <body>
@@ -679,13 +683,13 @@ function diaInfo(d,todas){
   const f=S.feriados.find(x=>x.ativo&&x.data===d);if(f)return{tipo:'feriado',nome:f.nome,aulas:[]};
   const r=S.recessos.find(x=>d>=x.ini&&d<=x.fim);if(r)return{tipo:'recesso',nome:r.nome||'Recesso',aulas:[]};
   const ex=S.extras.find(x=>x.data===d);const dow=ex?+ex.dow:pd(d).getDay();const g=S.grade[dow]||{};
-  let aulas=S.slots.filter(s=>g[s.id]).map(s=>{const k=d+'|'+s.id;return{key:k,data:d,slot:s,turma:g[s.id].turma,comp:g[s.id].comp||S.prof.disc,info:S.aulas[k]||{}}});
+  const X=S.excE||{};let aulas=S.slots.map(s=>{const k=d+'|'+s.id,x=X[k],a=x?(x.rem?null:x):g[s.id];return a?{key:k,data:d,slot:s,turma:a.turma,comp:a.comp||S.prof.disc,ev:!!a.ev,info:S.aulas[k]||{}}:null}).filter(Boolean);
   if(!todas&&filtroTurma)aulas=aulas.filter(a=>a.turma===filtroTurma);
   return{tipo:ex?'extra':'normal',nome:ex?'Dia letivo extra · horário de '+DIAS[dow]:'',aulas};
 }
 function todasAulas(){const out=[];if(!S.ano.ini||!S.ano.fim||S.ano.fim<S.ano.ini)return out;let d=pd(S.ano.ini);const fim=pd(S.ano.fim);while(d<=fim){out.push(...diaInfo(iso(d),true).aulas);d=addD(d,1)}return out}
 let IDX={},TOT={};
-function indexar(){IDX={};TOT={};todasAulas().forEach(a=>{if(a.info.cancel)return;TOT[a.turma]=(TOT[a.turma]||0)+1;IDX[a.key]=TOT[a.turma]})}
+function indexar(){IDX={};TOT={};todasAulas().forEach(a=>{if(a.info.cancel||a.ev)return;TOT[a.turma]=(TOT[a.turma]||0)+1;IDX[a.key]=TOT[a.turma]})}
 function porSemana(){let n=0;for(const d in S.grade)n+=Object.keys(S.grade[d]).length;return n}
 
 /* ---------- wizard ---------- */
@@ -867,10 +871,23 @@ function montarDaEscola(E,pid){const A=(E.aulas||[]).filter(a=>a.p===pid);
   const grade={1:{},2:{},3:{},4:{},5:{}},turmas=[],discs=[];
   A.forEach(a=>{const s=slots.find(x=>x.ini===a.i);if(!s||!grade[a.d])return;grade[a.d][s.id]={turma:a.t,comp:a.c};if(!turmas.includes(a.t))turmas.push(a.t);if(a.c&&!discs.includes(a.c))discs.push(a.c)});
   // horários sem professor (Provas Semanais, Eletivas): entram para todos, uma vez por horário
-  (E.aulas||[]).filter(a=>!a.p).forEach(a=>{const s=slots.find(x=>x.ini===a.i);if(!s||!grade[a.d]||grade[a.d][s.id])return;grade[a.d][s.id]={turma:TODAS,comp:a.c};if(!turmas.includes(TODAS))turmas.push(TODAS)});
+  const allT=new Set((E.aulas||[]).filter(a=>a.p).map(a=>a.t)),EV={};(E.aulas||[]).filter(a=>!a.p).forEach(a=>{(EV[a.d+'|'+a.i]=EV[a.d+'|'+a.i]||[]).push(a)});
+  for(const k in EV){const L=EV[k],[d,i]=[+k.split('|')[0],k.split('|')[1]],s=slots.find(x=>x.ini===i);if(!s||!grade[d])continue;const g0=grade[d][s.id];
+    const e=g0&&L.find(a=>a.t===g0.turma);if(e){grade[d][s.id]={turma:g0.turma,comp:e.c,ev:1};continue}
+    if(g0)continue;if(!eventoTodos(L,allT))continue;grade[d][s.id]={turma:TODAS,comp:L[0].c,ev:1};if(!turmas.includes(TODAS))turmas.push(TODAS)}
   let n=0;for(const d in grade)n+=Object.keys(grade[d]).length;
   return{slots,grade,turmas,discs,n}}
-const TODAS='Todas as turmas',MONT=2;
+const TODAS='Todas as turmas',MONT=3;
+// evento vale para a escola toda se cobre todas as turmas (ou usa um nome como "Todas")
+function eventoTodos(L,allT){const T=new Set(L.map(a=>a.t));return L.some(a=>!allT.has(a.t))||[...allT].every(t=>T.has(t))}
+// mudanças só num dia feitas pela gestão -> o que muda para este professor
+function excDoProf(E,pid,M){const out={},allT=new Set((E.aulas||[]).filter(a=>a.p).map(a=>a.t));
+  for(const k in (E.exc||{})){const[data,ini]=k.split('|'),s=M.slots.find(x=>x.ini===ini);if(!s)continue;const base=(M.grade[pd(data).getDay()]||{})[s.id],L=E.exc[k]||[],kk=data+'|'+s.id;
+    const m=L.find(r=>r.p===pid);if(m){out[kk]={turma:m.t,comp:m.c};continue}
+    const evs=L.filter(r=>!r.p),e=base&&evs.find(r=>r.t===base.turma);if(e){out[kk]={turma:base.turma,comp:e.c,ev:1};continue}
+    if(evs.length&&eventoTodos(evs,allT)){out[kk]={turma:TODAS,comp:evs[0].c,ev:1};continue}
+    if(base)out[kk]={rem:1}}
+  return out}
 function previaEscola(pid){if(!escPend)return;const{E}=escPend;const p=E.profs.find(x=>x.id===pid);const M=montarDaEscola(E,pid);escPend.pid=pid;
   abrirSheet(`<h2>Conferir horário</h2><div class="box"><b>${esc(p.nome)}</b> · ${esc(E.nome)}<br><span class="hint">${M.n} aulas por semana${E.ano&&E.ano.ini?' · ano letivo '+fmtA(E.ano.ini)+' a '+fmtA(E.ano.fim):''}</span></div>
 <div style="overflow-x:auto"><table><tr><th>Horário</th>${[1,2,3,4,5].map(d=>`<th>${DC[d]}</th>`).join('')}</tr>${M.slots.filter(s=>[1,2,3,4,5].some(d=>M.grade[d][s.id])).map(s=>`<tr><td><small class="hn">${esc(s.label)}</small><br><b>${s.ini}</b></td>${[1,2,3,4,5].map(d=>{const a=M.grade[d][s.id];return`<td>${a?`<span class="chip" style="--c:${cor(a.turma)};font-size:11px;padding:2px 7px">${esc(a.turma)}</span><br><small>${esc(a.comp)}</small>`:''}</td>`}).join('')}</tr>`).join('')}</table></div>
@@ -879,7 +896,7 @@ ${S.setupDone||porSemana()?'<p class="hint">Isso substitui sua semana de aulas p
 <button class="link" style="width:100%" onclick="entrarEscola2()">Não sou eu</button>`)}
 function entrarEscola2(){const {cod}=escPend;telaCodigo();setTimeout(()=>{document.getElementById('codesc').value=cod;entrarEscola()},50)}
 function aplicarDados(E,pid){S.avisos=E.avisos||[];const M=montarDaEscola(E,pid);const p=(E.profs||[]).find(x=>x.id===pid);
-  S.slots=M.slots;S.grade=M.grade;M.turmas.forEach(t=>{if(!S.turmas.includes(t))S.turmas.push(t)});M.discs.forEach(d=>{if(!S.prof.discs.includes(d))S.prof.discs.push(d)});S.prof.disc=S.prof.discs[0]||'';
+  S.slots=M.slots;S.grade=M.grade;S.excE=excDoProf(E,pid,M);for(const k in S.excE){const t=S.excE[k].turma;if(t&&!S.turmas.includes(t))S.turmas.push(t)}M.turmas.forEach(t=>{if(!S.turmas.includes(t))S.turmas.push(t)});M.discs.forEach(d=>{if(!S.prof.discs.includes(d))S.prof.discs.push(d)});S.prof.disc=S.prof.discs[0]||'';
   if(!S.prof.nome&&p)S.prof.nome=p.nome;S.prof.escola=E.nome||S.prof.escola;
   if(E.ano&&E.ano.ini&&E.ano.fim)S.ano={ini:E.ano.ini,fim:E.ano.fim};
   S.feriados=S.feriados.filter(f=>!f.escola).concat((E.feriados||[]).filter(f=>!S.feriados.some(x=>!x.escola&&x.data===f.data)).map(f=>({data:f.data,nome:f.nome||'Feriado',auto:false,ativo:true,escola:true})));
@@ -1105,7 +1122,7 @@ function setNota(i,x){const a=alunosDe(tSel)[i],N=notasDe(tSel),v=nnum(x);if(x.t
 function apagarAv(){const N=notasDe(tSel),a=N.avs.find(x=>x.id===avSel);if(!a||!confirm('Apagar “'+a.nome+'” e as notas dela?'))return;N.avs=N.avs.filter(x=>x.id!==avSel);delete N.v[avSel];avSel='';salvar(true);render()}
 function badge(inf){if(inf.tipo==='feriado')return'<span class="badge fer">Feriado</span>';if(inf.tipo==='recesso')return'<span class="badge fer">Recesso</span>';if(inf.tipo==='extra')return'<span class="badge ext">Dia letivo extra</span>';return''}
 function hn(sl){return(S.slots.findIndex(x=>x.id===sl.id)+1)+'º horário'}
-function card(a,semHora){const i=a.info,n=IDX[a.key];return`<div class="card ${i.feita?'done':''} ${i.cancel?'cancel':''}" style="--c:${cor(a.turma)}" onclick="abrir('${a.key}')"><div class="ct">${semHora?'':`<span class="hr"><span class="hn">${hn(a.slot)}</span> ${a.slot.ini}</span>`}<span class="chip" style="--c:${cor(a.turma)}">${esc(a.turma)}</span>${i.feita?'<span class="ok"><i class="i i-check"></i></span>':''}${i.cancel?`<span class="num"><i class="i i-proib"></i> ${esc(i.cancel)}</span>`:n?`<span class="num">aula ${n}/${TOT[a.turma]}</span>`:''}</div><div class="cm"><span class="comp">${esc(a.comp)}</span>${i.aval?`<span class="tag" style="background:var(--rosa);color:var(--red);font-weight:700"><i class="i i-pin"></i> ${esc(i.aval)}</span>`:''}${i.plano?'<span class="tag"><i class="i i-nota"></i> plano</span>':''}</div><div class="as ${i.assunto?'':'vazio'}">${i.assunto?esc(i.assunto):'+ adicionar assunto do dia'}</div></div>`}
+function card(a,semHora){if(a.ev)return`<div class="card evc"><div class="ct">${semHora?'':`<span class="hr"><span class="hn">${hn(a.slot)}</span> ${a.slot.ini}</span>`}<span class="chip" style="--c:#e1a100">${esc(a.turma)}</span><span class="num">evento da escola</span></div><div class="evn"><i class="i i-festa"></i> ${esc(a.comp||'Evento')}</div></div>`;const i=a.info,n=IDX[a.key];return`<div class="card ${i.feita?'done':''} ${i.cancel?'cancel':''}" style="--c:${cor(a.turma)}" onclick="abrir('${a.key}')"><div class="ct">${semHora?'':`<span class="hr"><span class="hn">${hn(a.slot)}</span> ${a.slot.ini}</span>`}<span class="chip" style="--c:${cor(a.turma)}">${esc(a.turma)}</span>${i.feita?'<span class="ok"><i class="i i-check"></i></span>':''}${i.cancel?`<span class="num"><i class="i i-proib"></i> ${esc(i.cancel)}</span>`:n?`<span class="num">aula ${n}/${TOT[a.turma]}</span>`:''}</div><div class="cm"><span class="comp">${esc(a.comp)}</span>${i.aval?`<span class="tag" style="background:var(--rosa);color:var(--red);font-weight:700"><i class="i i-pin"></i> ${esc(i.aval)}</span>`:''}${i.plano?'<span class="tag"><i class="i i-nota"></i> plano</span>':''}</div><div class="as ${i.assunto?'':'vazio'}">${i.assunto?esc(i.assunto):'+ adicionar assunto do dia'}</div></div>`}
 function diaBloco(d,inf){let h=`<div class="day ${d===TODAY?'today':''}"><div class="dh"><span>${fmtLong(d)}</span>${badge(inf)}</div>`;
   if(inf.tipo==='feriado'||inf.tipo==='recesso')h+=`<div class="off">Sem aula · ${esc(inf.nome)}</div>`;
   else if(inf.tipo==='fora')h+='<div class="off">Fora do ano letivo</div>';
@@ -1139,7 +1156,7 @@ function mvM(n){monthCur=new Date(monthCur.getFullYear(),monthCur.getMonth()+n,1
 function vLista(){
   if(listaModo){const sp=listaModo==='semplano';let h=`<div class="nav" style="padding:8px 10px"><b>${sp?'Aulas desta semana sem plano':'Aulas passadas sem marcar como dada'}</b><button onclick="listaModo='';render()" style="width:auto;padding:0 10px;font-size:14px"><i class="i i-x"></i></button></div>`,c=0;
     let d=sp?mondayOf(TODAY):pd(S.ano.ini);const fim=sp?addD(mondayOf(TODAY),5):addD(pd(TODAY<S.ano.fim?TODAY:S.ano.fim),-1);
-    while(d<=fim){const di=iso(d),inf=diaInfo(di);const as=inf.aulas.filter(a=>!a.info.cancel&&(sp?!a.info.plano:!a.info.feita));if(as.length){h+=`<div class="day"><div class="dh"><span>${fmtLong(di)}</span></div>${as.map(a=>card(a)+(sp?'':`<button class="btn sec sm" style="margin:-2px 0 8px" onclick="marcarDada('${a.key}',event)"><i class="i i-check"></i> Marcar como dada</button>`)).join('')}</div>`;c+=as.length}d=addD(d,1)}
+    while(d<=fim){const di=iso(d),inf=diaInfo(di);const as=inf.aulas.filter(a=>!a.info.cancel&&!a.ev&&(sp?!a.info.plano:!a.info.feita));if(as.length){h+=`<div class="day"><div class="dh"><span>${fmtLong(di)}</span></div>${as.map(a=>card(a)+(sp?'':`<button class="btn sec sm" style="margin:-2px 0 8px" onclick="marcarDada('${a.key}',event)"><i class="i i-check"></i> Marcar como dada</button>`)).join('')}</div>`;c+=as.length}d=addD(d,1)}
     return h+(c?'':'<div class="off">Tudo em dia! <i class="i i-festa"></i></div>')}
   let h=`<label class="ck"><input type="checkbox" ${soVazias?'checked':''} onchange="soVazias=this.checked;lim=40;render()"> Só aulas sem assunto</label>`;
   let d=pd(clampHoje()),c=0;const fim=pd(S.ano.fim);
